@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HYFOCUS" />
+  <title>HYFOCUS — Tunnel-Vision Autopilot Trainer</title>
+  <!-- Dynamic Favicon matching the HYFOCUS Dark Vibrant Purple Eye-Target Logo -->
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2309090B'/%3E%3Cg fill='none' stroke='%236D28D9' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 60 C32 33, 88 33, 106 60 C88 87, 32 87, 14 60 Z'/%3E%3Cpath d='M48 39 A24 24 0 0 0 39 48'/%3E%3Cpath d='M72 39 A24 24 0 0 1 81 48'/%3E%3Cpath d='M39 72 A24 24 0 0 0 48 81'/%3E%3Cpath d='M81 72 A24 24 0 0 1 72 81'/%3E%3Cline x1='60' y1='25' x2='60' y2='42'/%3E%3Cline x1='52' y1='42' x2='68' y2='42'/%3E%3Cline x1='60' y1='95' x2='60' y2='78'/%3E%3Cline x1='52' y1='78' x2='68' y2='78'/%3E%3Cline x1='24' y1='60' x2='41' y2='60'/%3E%3Cline x1='41' y1='52' x2='41' y2='68'/%3E%3Cline x1='96' y1='60' x2='79' y2='60'/%3E%3Cline x1='79' y1='52' x2='79' y2='68'/%3E%3C/g%3E%3Cpath fill='%236D28D9' fill-rule='evenodd' d='M60 49 A11 11 0 1 0 71 60 A11 11 0 0 0 60 49 Z M64.5 52.5 A4.2 4.2 0 1 0 68.7 56.7 A4.2 4.2 0 0 0 64.5 52.5 Z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+          },
+          colors: {
+            void: '#09090B',
+            card: '#0D0D0F',
+            cardActive: '#141418',
+            pill: '#1E1E24',
+            hyPurple: '#6D28D9',
+            hyPurpleBright: '#8B5CF6',
+            iosBlue: '#0A84FF',
+            iosCyan: '#64D2FF',
+            iosOrange: '#FF9F0A',
+            iosCoral: '#FF453A',
+            iosMint: '#30D158',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #09090B;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Compact Glass Top Header (<15% height) */
+    .hy-glass-header {
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Collapsible Control Drawer */
+    .control-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .control-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .control-drawer-inner {
+      overflow: hidden;
+    }
+
+    /* Locked 3D Vertical Roulette Viewport */
+    .roulette-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      perspective: 1150px;
+      transform-style: preserve-3d;
+    }
+
+    /* Top-Anchored Card at top: 22% so header never jumps */
+    .roulette-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 22%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, filter 0.26s ease;
+    }
+    .roulette-card.is-dragging {
+      transition: none;
+    }
+    .roulette-card.is-background .roulette-surface {
+      background-color: #0D0D0F;
+      border-color: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.92);
+    }
+    .roulette-card.is-background .roulette-header-content {
+      opacity: 0.32;
+    }
+
+    /* Smooth Sub-task Accordion */
+    .roulette-details-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .roulette-details-wrap.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .roulette-details-inner {
+      overflow: hidden;
+    }
+
+    /* Minimal Toggle Switch */
+    .hy-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: #27272A;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .hy-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hy-switch.on-purple { background: #6D28D9; }
+    .hy-switch.on-mint { background: #30D158; }
+    .hy-switch.on-orange { background: #FF9F0A; }
+    .hy-switch.on-purple::after,
+    .hy-switch.on-mint::after,
+    .hy-switch.on-orange::after {
+      transform: translateX(16px);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.35); }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-void text-white h-[100dvh] overflow-hidden flex flex-col items-center selection:bg-hyPurple selection:text-white">
+
+  <div class="w-full max-w-lg h-[100dvh] overflow-hidden bg-void flex flex-col relative">
+
+    <!-- 1. COMPACT HEADER WITH CUSTOM HYFOCUS EYE-TARGET SVG LOGO -->
+    <header class="sticky top-0 z-40 hy-glass-header px-3.5 py-2.5 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left: Logo + HYFOCUS Title + Status Pill -->
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Custom Dark Vibrant Purple Rounded Eye-Target Vector SVG -->
+          <div class="w-7 h-7 rounded-lg bg-hyPurple/15 border border-hyPurple/40 flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(109,40,217,0.35)]">
+            <svg class="w-5 h-5" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="HYFOCUS Logo">
+              <g fill="none" stroke="#7C3AED" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Rounded Almond Eye Outline -->
+                <path d="M12 60 C31 31, 89 31, 108 60 C89 89, 31 89, 12 60 Z"/>
+                <!-- Circular Iris Arcs Interrupted by Crosshair Bars -->
+                <path d="M47 38 A25 25 0 0 0 38 47"/>
+                <path d="M73 38 A25 25 0 0 1 82 47"/>
+                <path d="M38 73 A25 25 0 0 0 47 82"/>
+                <path d="M82 73 A25 25 0 0 1 73 82"/>
+                <!-- Top T-Crosshair -->
+                <line x1="60" y1="22" x2="60" y2="41"/>
+                <line x1="51" y1="41" x2="69" y2="41"/>
+                <!-- Bottom T-Crosshair -->
+                <line x1="60" y1="98" x2="60" y2="79"/>
+                <line x1="51" y1="79" x2="69" y2="79"/>
+                <!-- Left T-Crosshair -->
+                <line x1="21" y1="60" x2="40" y2="60"/>
+                <line x1="40" y1="51" x2="40" y2="69"/>
+                <!-- Right T-Crosshair -->
+                <line x1="99" y1="60" x2="80" y2="60"/>
+                <line x1="80" y1="51" x2="80" y2="69"/>
+              </g>
+              <!-- Solid Circular Pupil with Top-Right Crescent Cutout -->
+              <path fill="#7C3AED" fill-rule="evenodd" d="M60 48.5 A11.5 11.5 0 1 0 71.5 60 A11.5 11.5 0 0 0 60 48.5 Z M64.8 52 A4.3 4.3 0 1 0 69.1 56.3 A4.3 4.3 0 0 0 64.8 52 Z"/>
+            </svg>
+          </div>
+
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[15px] font-black tracking-tight text-white">HYFOCUS</span>
+            <span id="compactStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.08] text-hyPurpleBright truncate tabular-nums">
+              W1 • SEN • Debloat
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Clock + Quick Water +250ml + Kontrol Dropdown -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="liveClock" class="text-[11.5px] font-bold tabular-nums text-zinc-400 hidden sm:inline">00:00</span>
+
+          <button onclick="addWater(250)" title="Tambah +250ml Air (Reset Harian Otomatis)" class="px-2 py-1 rounded-lg bg-iosBlue/15 border border-iosBlue/35 text-iosCyan text-[11px] font-bold tabular-nums active:scale-95 transition">
+            💧 <span id="compactWaterVal">0.0</span>L
+          </button>
+
+          <button id="drawerToggleBtn" onclick="toggleControlDrawer()" class="px-2.5 py-1 rounded-lg bg-cardActive border border-white/15 hover:bg-pill active:scale-95 text-[11.5px] font-bold text-white flex items-center gap-1 transition">
+            <span>Kontrol</span>
+            <svg id="drawerChevron" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. COLLAPSIBLE DROPDOWN DRAWER ("Kontrol ▾") -->
+      <div id="controlDrawer" class="control-drawer">
+        <div class="control-drawer-inner">
+          <div class="pt-3 mt-2.5 border-t border-white/10 space-y-2.5">
+
+            <!-- Week 1 - 16 Selector (Auto from First Open Date + Manual Override) -->
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                <span>Minggu (W1–W16 • Auto / Override)</span>
+                <span id="drawerPhaseLabel" class="text-hyPurpleBright">Fase 1: Fondasi</span>
+              </div>
+              <div id="weekStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <!-- Day Selector SEN - MIN (Auto Device Day + Manual Override) -->
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                <span>Hari Aktif (Auto Kalender HP)</span>
+                <button onclick="resetToAutoToday()" class="text-[10px] font-bold text-iosCyan hover:underline">Sync Hari Ini</button>
+              </div>
+              <div id="dayStrip" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <!-- Mode Toggles: Diet Mode & Event Mode -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="toggleDiet()" class="flex items-center justify-between bg-card border border-white/10 rounded-xl px-2.5 py-2 text-left active:scale-[0.98] transition">
+                <div>
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Mode Diet</div>
+                  <div id="dietLabel" class="text-[11.5px] font-bold text-iosMint mt-0.5">Debloat</div>
+                </div>
+                <div id="dietSwitch" class="hy-switch on-mint"></div>
+              </button>
+
+              <button onclick="toggleEventMode()" class="flex items-center justify-between bg-card border border-white/10 rounded-xl px-2.5 py-2 text-left active:scale-[0.98] transition">
+                <div>
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Event Mode</div>
+                  <div id="eventLabel" class="text-[11.5px] font-bold text-zinc-400 mt-0.5">Normal</div>
+                </div>
+                <div id="eventSwitch" class="hy-switch"></div>
+              </button>
+            </div>
+
+            <!-- Daily Hydration Progress + Reset Water Button -->
+            <div class="bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span>💧 Air Hari Ini: <span id="hydroText" class="text-iosCyan tabular-nums">0 / 2.500 ml</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-pill rounded-full overflow-hidden">
+                  <div id="hydroFill" class="h-full bg-iosBlue transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="resetWaterToday()" class="px-2 py-1 rounded-lg bg-iosCoral/15 border border-iosCoral/30 text-iosCoral text-[10.5px] font-bold active:scale-95">Reset</button>
+                <button onclick="addWater(250)" class="px-2 py-1 rounded-lg bg-iosBlue text-white text-[10.5px] font-bold active:scale-95">+250ml</button>
+              </div>
+            </div>
+
+            <!-- Try Out Score Calculator & Backup Row -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="openTryoutModal()" class="py-2 px-2.5 rounded-xl bg-card border border-white/10 text-[11px] font-bold text-white active:scale-95 transition">
+                📊 Kalkulator Try Out
+              </button>
+              <button onclick="openBackupModal()" class="py-2 px-2.5 rounded-xl bg-card border border-white/10 text-[11px] font-bold text-zinc-300 active:scale-95 transition">
+                💾 Backup / Restore
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Progress Sub-bar -->
+    <div class="px-3.5 pt-2 pb-1 flex items-center justify-between text-[11px] shrink-0 z-30">
+      <div class="flex items-center gap-2">
+        <span id="completionBadge" class="font-bold text-iosMint tabular-nums">0/0 Selesai</span>
+        <span class="text-zinc-600">•</span>
+        <span id="mobileClockInline" class="font-bold text-zinc-400 tabular-nums">00:00 WIB</span>
+      </div>
+      <span class="text-[10.5px] font-semibold text-zinc-500">Geser atas/bawah</span>
+    </div>
+
+    <!-- 3. 3D VERTICAL ROULETTE WHEEL STAGE (Locked 100dvh, zero blank space) -->
+    <main id="rouletteViewport" class="roulette-viewport px-3.5">
+      <div id="rouletteStage" class="relative w-full h-full"></div>
+    </main>
+
+    <!-- 5. BOTTOM-CENTER NAVIGATION CAPSULE (z-index: 45 so never overlapped) -->
+    <nav style="z-index: 45;" class="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-cardActive/95 backdrop-blur-xl border border-white/15 rounded-full px-2.5 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.9)]">
+      <button id="prevSlideBtn" onclick="stepRoulette(-1)" aria-label="Task Sebelumnya" class="w-9 h-9 rounded-full bg-pill hover:bg-white/15 active:scale-90 flex items-center justify-center text-white transition disabled:opacity-30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
+      <span id="bottomSlidePill" class="text-[11.5px] font-extrabold tabular-nums text-zinc-200 px-1.5 min-w-[44px] text-center">1 / 8</span>
+
+      <button onclick="snapToNow()" class="px-2.5 py-1.5 rounded-full bg-hyPurple/25 border border-hyPurpleBright/45 text-hyPurpleBright text-[11px] font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-hyPurpleBright live-dot"></span>
+        <span>NOW</span>
+      </button>
+
+      <button id="nextSlideBtn" onclick="stepRoulette(1)" aria-label="Task Berikutnya" class="w-9 h-9 rounded-full bg-pill hover:bg-white/15 active:scale-90 flex items-center justify-center text-white transition disabled:opacity-30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- BUILT-IN TIMER DOCK -->
+    <div id="timerDock" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-md z-50 bg-cardActive/95 backdrop-blur-xl border border-white/20 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between">
+      <div>
+        <div id="timerTitle" class="text-[10.5px] font-extrabold uppercase tracking-wider text-iosOrange">TIMER AKTIF</div>
+        <div id="timerClock" class="text-[26px] font-extrabold tabular-nums leading-tight">01:00</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="timerStartBtn" onclick="toggleTimer()" class="px-3.5 py-2 rounded-xl bg-iosMint text-black text-[12px] font-extrabold active:scale-95">Mulai</button>
+        <button onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-pill text-white text-[12px] font-bold active:scale-95">Reset</button>
+        <button onclick="closeTimer()" class="px-2.5 py-2 rounded-xl bg-iosCoral/20 text-iosCoral text-[12px] font-extrabold active:scale-95">✕</button>
+      </div>
+    </div>
+
+    <!-- TRY OUT SCORE CALCULATOR MODAL -->
+    <div id="tryoutModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end justify-center">
+      <div class="bg-cardActive w-full max-w-lg rounded-t-3xl border-t border-white/15 p-5 pb-8 max-h-[85vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-[16px] font-extrabold">📊 Kalkulator & Riwayat Try Out</h3>
+          <button onclick="closeModal('tryoutModal')" class="w-8 h-8 rounded-full bg-pill text-white font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Lari 12 Menit (Meter)</label>
+            <input type="number" id="inRun" placeholder="Target 100: 3200+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Pull-Up (60 Detik)</label>
+            <input type="number" id="inPull" placeholder="Target 100: 17+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Push-Up (60 Detik)</label>
+            <input type="number" id="inPush" placeholder="Target 100: 42+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Sit-Up (60 Detik)</label>
+            <input type="number" id="inSit" placeholder="Target 100: 40+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Shuttle Run 3x10m (Detik)</label>
+            <input type="number" step="0.1" id="inShuttle" placeholder="Target 100: ≤ 16.2 dtk" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+        </div>
+        <button onclick="saveTryout()" class="w-full py-3 rounded-xl bg-hyPurple text-white font-extrabold text-[14px] mb-4 active:scale-[0.99]">
+          Hitung & Simpan Skor
+        </button>
+        <div id="tryoutHistory" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- BACKUP / RESTORE MODAL -->
+    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end justify-center">
+      <div class="bg-cardActive w-full max-w-lg rounded-t-3xl border-t border-white/15 p-5 pb-8">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-[16px] font-extrabold">💾 Backup & Restore Progres</h3>
+          <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-pill text-white font-bold">✕</button>
+        </div>
+        <p class="text-[12px] text-zinc-400 mb-3">
+          Semua centangan, counter air harian, dan skor tersimpan otomatis di browser HP ini.
+        </p>
+        <button onclick="exportBackup()" class="w-full py-2.5 rounded-xl bg-hyPurple text-white font-extrabold text-[13px] mb-3 active:scale-[0.99]">
+          Salin Kode Backup
+        </button>
+        <input type="text" id="restoreInput" placeholder="Tempel kode JSON backup di sini..." class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2.5 text-[13px] text-white mb-2.5" />
+        <button onclick="importBackup()" class="w-full py-2.5 rounded-xl bg-iosMint text-black font-extrabold text-[13px] active:scale-[0.99]">
+          Pulihkan Progres
+        </button>
+        <div id="backupFeedback" class="text-[11px] text-iosMint font-semibold mt-2 text-center hidden"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE, DAILY AUTO-RESET WATER & REAL-TIME WEEK/DAY ENGINE
+    // =========================================================================
+    const STORAGE_KEY = "hyfocus_autopilot_v2";
+    const DAYS = ["SEN", "SEL", "RAB", "KAM", "JUM", "SAB", "MIN"];
+
+    let state = {
+      startDateISO: null,
+      manualWeekOverride: null,
+      week: 1,
+      dayIdx: 0,
+      dietMode: "debloat",     // 'debloat' | 'maintenance'
+      eventMode: false,        // Sabtu Kuliah / Event Mode
+      waterDateKey: "",
+      waterMl: 0,
+      checks: {},
+      tryouts: []
+    };
+
+    let drawerOpen = false;
+    let rouletteIndex = 0;
+    let nowBlockIndex = 0;
+    let currentBlocks = [];
+    let isDraggingWheel = false;
+    let dragDeltaY = 0;
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getDeviceDayIndex() {
+      const jsDay = new Date().getDay();
+      return jsDay === 0 ? 6 : jsDay - 1; // 0 = SEN ... 6 = MIN
+    }
+
+    function computeAutoWeek(startISO) {
+      if (!startISO) return 1;
+      const start = new Date(startISO + "T00:00:00");
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.max(0, Math.floor((todayMidnight - start) / 86400000));
+      return Math.min(16, Math.floor(diffDays / 7) + 1);
+    }
+
+    function syncRealTimeDateLogic() {
+      const todayKey = getTodayDateKey();
+
+      if (!state.startDateISO) {
+        state.startDateISO = todayKey;
+      }
+
+      // Daily automatic water counter reset when date changes
+      if (state.waterDateKey !== todayKey) {
+        state.waterDateKey = todayKey;
+        state.waterMl = 0;
+      }
+
+      // Sync day to current device day
+      state.dayIdx = getDeviceDayIndex();
+
+      // Auto-calculate week from first open date unless manually overridden
+      if (state.manualWeekOverride !== null) {
+        state.week = state.manualWeekOverride;
+      } else {
+        state.week = computeAutoWeek(state.startDateISO);
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      syncRealTimeDateLogic();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. 16-WEEK PROGRESSION & DAILY SCHEDULE GENERATOR
+    // =========================================================================
+    function getPhaseLabel(w) {
+      if (w <= 4) return "Fase 1: Fondasi";
+      if (w <= 8) return "Fase 2: V-Taper & Volume";
+      if (w <= 12) return "Fase 3: Peak 10 KM";
+      return "Fase 4: Samapta & Try Out";
+    }
+
+    function getRunSpec(w, isLongRun) {
+      if (!isLongRun) {
+        if (w <= 2) return "Lari Santai / Jalan-Jogging 30 menit (Pace nyaman, napas hidung)";
+        if (w <= 4) return "Lari Kontinu 3.5 – 4 km tanpa berhenti + 4x Strides 60m";
+        if (w <= 6) return "Lari Tempo 4.5 km + 4x Interval 200m (Istirahat 60 dtk)";
+        if (w <= 8) return "Lari 5 km steady + 5x Interval 300m kecepatan tes";
+        if (w <= 10) return "Lari 5.5 km + 6x Interval 400m (Target pace < 3:45/km)";
+        if (w <= 12) return "Lari 6 km + Pyramid Interval (200m-400m-400m-200m)";
+        return "Speed Sharpening: 6x 400m All-Out Samapta Pace (Rest 90 dtk) + 1.5 km cool down";
+      } else {
+        if (w === 1) return "Long Run Fondasi: 5 km santai tanpa target waktu";
+        if (w === 2) return "Long Run Fondasi: 5.5 km konsisten";
+        if (w === 3) return "Long Run Fondasi: 6 km + 5 menit latihan kelincahan kaki";
+        if (w <= 6) return "Long Run Progresif: 7 km stabil";
+        if (w <= 8) return "Long Run Progresif: 7.5 km";
+        if (w <= 11) return "Long Run Endurance: 9 km";
+        return "PEAK LONG RUN: 10 KM Non-Stop (Kunci stamina penuh tes Samapta)";
+      }
+    }
+
+    function isTryoutSunday(w) {
+      return w === 4 || w === 8 || w === 12 || w >= 13;
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function buildDailySchedule() {
+      const w = state.week;
+      const d = state.dayIdx;
+      const isDebloat = state.dietMode === "debloat";
+      const isEvent = state.eventMode;
+      const blocks = [];
+
+      blocks.push({
+        id: "wake",
+        start: "05:00",
+        end: "05:30",
+        cat: "Hidrasi & Cahaya",
+        accent: "#0A84FF",
+        title: "Bangun, 500ml Air Putih & Sinar Matahari",
+        steps: [
+          "Minum 500 ml air putih langsung setelah bangun tidur untuk rehidrasi sel.",
+          "Keluar rumah/teras 5–10 menit terkena cahaya pagi untuk mengunci ritme sirkadian.",
+          "Cek postur lidah menempel penuh di langit-langit mulut (mewing posture)."
+        ],
+        timers: []
+      });
+
+      blocks.push({
+        id: "breakfast",
+        start: "05:30",
+        end: "06:00",
+        cat: "Nutrisi & Wajah/Mata",
+        accent: "#64D2FF",
+        title: isDebloat ? "Sarapan Rapid Debloat + 5m Wajah & Mata" : "Sarapan Tinggi Protein + 5m Wajah & Mata",
+        steps: isDebloat ? [
+          "3 butir telur rebus + 1 pisang matang (kalium) + dark cocoa murni seduh air hangat tanpa gula.",
+          "Nol garam tambahan & nol gorengan pagi ini.",
+          "5 menit latihan rahang/leher (Chin Tucks 3x15, Neck Curls 2x15) & otot mata (Pencil Push-Ups 15x)."
+        ] : [
+          "3 telur + 2 potong tempe/tahu kukus/panggang + 1 pisang + dark cocoa murni.",
+          "5 menit latihan rahang/leher (Chin Tucks, Neck Curls) & koordinasi mata (Pencil Push-Ups)."
+        ],
+        timers: [{ label: "⏱ 5m Wajah & Mata", sec: 300 }]
+      });
+
+      blocks.push({
+        id: "prep",
+        start: "06:00",
+        end: "07:00",
+        cat: "Persiapan Harian",
+        accent: "#8E8E93",
+        title: d === 4 ? "Persiapan Hari Libur Kerja (Jumat Pagi)" : (d === 5 || isEvent ? "Persiapan Kuliah / Event Mode" : "Persiapan Narik & Bekal Air 1.5 Liter"),
+        steps: [
+          "Siapkan botol minum 1,5 liter agar target 2,5L tercapai tanpa minuman manis.",
+          (d === 5 || isEvent) ? "Mode Kuliah/Event Aktif: Fokus hidrasi & makanan bersih (Rest Day fisik berat)." : "Pastikan HP, power bank, dan perlengkapan kerja siap sebelum jam 07:00."
+        ],
+        timers: []
+      });
+
+      if (d === 4) {
+        blocks.push({
+          id: "fri_workout",
+          start: "08:00",
+          end: "09:15",
+          cat: "Lari Utama (Jumat)",
+          accent: "#FF453A",
+          title: `Sesi Lari Utama Jumat (Minggu ${w})`,
+          steps: [
+            `Target: ${getRunSpec(w, false)}`,
+            "Pemanasan dinamis 5 menit (leg swings, high knees, ankle circles).",
+            "Selesaikan sesi fisik pagi ini karena sore–malam Jumat dikunci khusus tugas kuliah."
+          ],
+          timers: [
+            { label: "🏃 Lari 12 Menit", sec: 720 },
+            { label: "⏱ Rest 60s", sec: 60 }
+          ]
+        });
+
+        blocks.push({
+          id: "lunch",
+          start: "12:30",
+          end: "13:15",
+          cat: "Nutrisi Siang",
+          accent: "#30D158",
+          title: isDebloat ? "Makan Siang Debloat + Air Kelapa" : "Makan Siang Atletis + Jalan 10m",
+          steps: isDebloat ? [
+            "Dada ayam/ikan kukus/panggang + tahu/tempe tanpa kecap asin + sayur hijau + 1 gelas air kelapa murni.",
+            "Jalan santai 10 menit setelah makan."
+          ] : [
+            "Nasi porsi terkontrol + dada ayam/telur/tempe + sayur + air putih 500 ml.",
+            "Jalan santai 10 menit setelah makan."
+          ],
+          timers: []
+        });
+
+        blocks.push({
+          id: "fri_study",
+          start: "15:30",
+          end: "18:00",
+          cat: "Tugas Kuliah",
+          accent: "#8B5CF6",
+          title: "Blok Fokus Tugas Kuliah (Jumat Sore)",
+          steps: [
+            "Selesaikan seluruh tugas kuliah Kelas Karyawan sebelum makan malam.",
+            "Terapkan aturan mata 20-20-20 setiap 20 menit menatap layar."
+          ],
+          timers: []
+        });
+      } else if (d === 5 || isEvent) {
+        blocks.push({
+          id: "sat_campus",
+          start: "07:00",
+          end: "17:30",
+          cat: d === 5 ? "Sabtu Kuliah (Rest)" : "Event Mode Aktif",
+          accent: "#8B5CF6",
+          title: d === 5 ? "Kelas Karyawan & Rest Day Pemulihan Otot" : "Blok Event / Kuliah Panjang (07:00 – 17:30)",
+          steps: [
+            "Hari ini 100% Rest Day latihan beban berat agar sistem saraf & otot pulih optimal.",
+            "Target hidrasi tetap 2.500 ml bertahap di sela aktivitas.",
+            "Makan siang (12:00–13:00): Pilih lauk tinggi protein, hindari kuah bersantan & gorengan."
+          ],
+          timers: []
+        });
+      } else {
+        if (d === 6) {
+          const tryout = isTryoutSunday(w);
+          blocks.push({
+            id: "sun_morning",
+            start: "07:00",
+            end: "08:45",
+            cat: tryout ? "TRY OUT SAMAPTA" : "Long Run Minggu",
+            accent: "#FF453A",
+            title: tryout ? `SIMULASI TRY OUT PENUH (Minggu ${w})` : `Long Run Minggu (Minggu ${w})`,
+            steps: tryout ? [
+              "Samapta A: Lari 12 Menit maksimal (Target nilai 100: ≥ 3.200m).",
+              "Istirahat 10 mnt, lanjut Samapta B: Pull-Up 60d (17+), Sit-Up 60d (40+), Push-Up 60d (42+), Shuttle Run (≤ 16.2d).",
+              "Catat semua hasil di 'Kalkulator Try Out' pada menu Kontrol."
+            ] : [
+              `Target: ${getRunSpec(w, true)}`,
+              "Jaga irama napas tetap stabil dan hindari sprint di 2 km pertama."
+            ],
+            timers: [
+              { label: "🏃 Lari 12 Menit", sec: 720 },
+              { label: "⏱ Tes 60 Detik", sec: 60 }
+            ]
+          });
+        }
+
+        blocks.push({
+          id: "work_block",
+          start: d === 6 ? "09:30" : "07:00",
+          end: "14:00",
+          cat: "Kerja Lapangan",
+          accent: "#8E8E93",
+          title: d === 6 ? "Aktivitas Siang / Narik Opsional" : "Blok Kerja Lapangan (07:00 – 14:00)",
+          steps: [
+            "Fokus operasional di jalan. Minum 250 ml air setiap selesai beberapa pengantaran.",
+            "Hindari minuman kemasan manis, kopi susu gula aren, dan camilan tinggi garam."
+          ],
+          timers: []
+        });
+
+        blocks.push({
+          id: "lunch",
+          start: "12:30",
+          end: "13:15",
+          cat: "Nutrisi Siang",
+          accent: "#30D158",
+          title: isDebloat ? "Makan Siang Debloat + Air Kelapa" : "Makan Siang Tinggi Protein + Jalan 10m",
+          steps: isDebloat ? [
+            "Tahu/tempe + dada ayam/telur tanpa kecap asin/saus botolan + lalapan + air kelapa murni.",
+            "Jalan kaki santai 10 menit sebelum lanjut aktivitas."
+          ] : [
+            "Nasi porsi sedang + protein hewani/nabati (ayam/telur/tempe/tahu) + sayur.",
+            "Jalan santai 10 menit setelah makan."
+          ],
+          timers: []
+        });
+
+        if (d !== 6) {
+          let wTitle = "";
+          let wSteps = [];
+          let wTimers = [];
+
+          if (d === 0 || d === 3) {
+            wTitle = `Sesi A: V-Taper Bahu/Dada & Samapta (W${w})`;
+            wSteps = [
+              "Pull-Up / Inverted Row: 4 set x maks repetisi (Rest 90 dtk).",
+              "Elevated Pike Push-Up (Bahu V-Taper): 4 set x 10–15 rep (Rest 60 dtk).",
+              "Push-Up Tempo & Tes 60 Detik: 4 set (Rest 60 dtk).",
+              "Sit-Up & Hollow Body Hold: 4 set (Rest 45 dtk)."
+            ];
+            wTimers = [
+              { label: "⏱ Tes 60 Detik", sec: 60 },
+              { label: "⏱ Rest 60s", sec: 60 },
+              { label: "⏱ Rest 90s", sec: 90 }
+            ];
+          } else if (d === 1) {
+            wTitle = `Sesi Lari & Interval (Minggu ${w})`;
+            wSteps = [
+              `Target: ${getRunSpec(w, false)}`,
+              "Selesai maksimal jam 17:30 agar sempat mandi & siap belajar CPNS jam 18:45."
+            ];
+            wTimers = [
+              { label: "🏃 Lari 12 Menit", sec: 720 },
+              { label: "⏱ Rest 60s", sec: 60 }
+            ];
+          } else if (d === 2) {
+            wTitle = `Sesi B: Punggung Lebar & Shuttle Run (W${w})`;
+            wSteps = [
+              "Wide-Grip Pull-Up / Towel Row: 4 set (Rest 90 dtk).",
+              "Chin-Up / Bicep Curl Beban Tas: 3 set x 12 rep (Rest 60 dtk).",
+              "Shuttle Run Angka 8 (Kelincahan): 6x lintasan 3x10m (Rest 60 dtk).",
+              "Plank & Leg Raises: 3 set x 45 detik."
+            ];
+            wTimers = [
+              { label: "⏱ Tes 60 Detik", sec: 60 },
+              { label: "⏱ Rest 60s", sec: 60 }
+            ];
+          }
+
+          blocks.push({
+            id: "workout_main",
+            start: "15:00",
+            end: "16:30",
+            cat: d === 1 ? "Lari Samapta" : "Workout V-Taper",
+            accent: d === 1 ? "#FF453A" : "#FF9F0A",
+            title: wTitle,
+            steps: wSteps,
+            timers: wTimers
+          });
+        }
+      }
+
+      blocks.push({
+        id: "dinner",
+        start: "18:00",
+        end: "18:30",
+        cat: "Makan Malam (Cutoff)",
+        accent: "#30D158",
+        title: "Makan Malam Terakhir (Min. 3,5 Jam Sebelum Tidur)",
+        steps: [
+          "Selesaikan makan berat maksimal pukul 18:30 agar wajah tajam saat bangun pagi.",
+          isDebloat
+            ? "Tahu/tempe kukus atau telur rebus + sayur bening tanpa garam berlebih (nol karbo berat)."
+            : "Fokus protein (tempe/tahu/ayam/telur) + serat sayur, hindari gorengan & makanan asin.",
+          "Jalan santai ringan 5–10 menit setelah makan."
+        ],
+        timers: []
+      });
+
+      if (d !== 4) {
+        blocks.push({
+          id: "cpns_study",
+          start: "18:45",
+          end: "20:30",
+          cat: "Belajar CPNS",
+          accent: "#8B5CF6",
+          title: (d === 5 || isEvent) ? "Review Materi Kuliah & Soal SKD" : "Blok Belajar SKD CPNS (TWK / TIU / TKP)",
+          steps: [
+            "Fokus latihan soal CAT CPNS (Pemeriksa Keimigrasian) selama 60–90 menit.",
+            "Terapkan aturan mata 20-20-20 tiap 20 menit menatap layar."
+          ],
+          timers: []
+        });
+      }
+
+      blocks.push({
+        id: "night_routine",
+        start: "20:30",
+        end: "21:30",
+        cat: "Cutoff Air & Wajah/Mata",
+        accent: "#64D2FF",
+        title: "Stop Minum Banyak + 5m Wajah, Leher & Mata",
+        steps: [
+          "CUTOFF HIDRASI (20:30): Hentikan minum air dalam jumlah besar agar wajah tidak sembab.",
+          "Sesi Malam 5 Menit: Chin Tucks 3x15, Neck Curls 2x15, dan latihan fokus mata (Pencil Push-Ups)."
+        ],
+        timers: [{ label: "⏱ 5m Wajah & Mata", sec: 300 }]
+      });
+
+      blocks.push({
+        id: "sleep",
+        start: "21:30",
+        end: "22:00",
+        cat: "Pemulihan & Tidur",
+        accent: "#6D28D9",
+        title: "Wind-Down Tanpa Layar & Tidur (22:00 WIB)",
+        steps: [
+          "Matikan layar HP/laptop pukul 21:30 untuk memaksimalkan melatonin & hormon pertumbuhan.",
+          "Posisi lidah di langit-langit mulut, bernapas lewat hidung, tidur tepat pukul 22:00."
+        ],
+        timers: []
+      });
+
+      return blocks;
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING (HEADER, DRAWER & TOP-ANCHORED 3D ROULETTE)
+    // =========================================================================
+    function renderHeaderAndDrawer() {
+      const dayName = DAYS[state.dayIdx];
+      const dietShort = state.dietMode === "debloat" ? "Debloat" : "Maint";
+      const evShort = state.eventMode ? " • Kuliah/Event" : "";
+      document.getElementById("compactStatusPill").textContent = `W${state.week} • ${dayName} • ${dietShort}${evShort}`;
+      document.getElementById("drawerPhaseLabel").textContent = getPhaseLabel(state.week);
+
+      const ml = state.waterMl || 0;
+      document.getElementById("compactWaterVal").textContent = (ml / 1000).toFixed(ml % 1000 === 0 ? 1 : 2);
+      document.getElementById("hydroText").textContent = `${ml.toLocaleString("id-ID")} / 2.500 ml`;
+      document.getElementById("hydroFill").style.width = `${Math.min(100, Math.round((ml / 2500) * 100))}%`;
+
+      // Week strip (W1 - W16)
+      const weekStrip = document.getElementById("weekStrip");
+      weekStrip.innerHTML = "";
+      for (let i = 1; i <= 16; i++) {
+        const btn = document.createElement("button");
+        const isTO = isTryoutSunday(i);
+        const active = state.week === i;
+        btn.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+          active
+            ? "bg-hyPurple text-white border-hyPurpleBright"
+            : isTO
+              ? "bg-card text-iosOrange border-iosOrange/40"
+              : "bg-card text-zinc-400 border-white/10"
+        }`;
+        btn.textContent = `W${i}`;
+        btn.onclick = () => {
+          state.manualWeekOverride = i;
+          state.week = i;
+          saveState();
+          renderAll();
+        };
+        weekStrip.appendChild(btn);
+      }
+
+      // Day strip (SEN - MIN)
+      const dayStrip = document.getElementById("dayStrip");
+      dayStrip.innerHTML = "";
+      DAYS.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        const active = state.dayIdx === idx;
+        btn.className = `py-1.5 rounded-lg text-[11px] font-bold border transition ${
+          active
+            ? "bg-hyPurple text-white border-hyPurpleBright"
+            : "bg-card text-zinc-400 border-white/10"
+        }`;
+        btn.textContent = name;
+        btn.onclick = () => {
+          state.dayIdx = idx;
+          saveState();
+          renderAll();
+        };
+        dayStrip.appendChild(btn);
+      });
+
+      // Mode Toggles
+      const dietLabel = document.getElementById("dietLabel");
+      const dietSwitch = document.getElementById("dietSwitch");
+      if (state.dietMode === "debloat") {
+        dietLabel.textContent = "Debloat";
+        dietLabel.className = "text-[11.5px] font-bold text-iosMint mt-0.5";
+        dietSwitch.className = "hy-switch on-mint";
+      } else {
+        dietLabel.textContent = "Maintenance";
+        dietLabel.className = "text-[11.5px] font-bold text-iosCyan mt-0.5";
+        dietSwitch.className = "hy-switch on-purple";
+      }
+
+      const eventLabel = document.getElementById("eventLabel");
+      const eventSwitch = document.getElementById("eventSwitch");
+      if (state.eventMode) {
+        eventLabel.textContent = "Sabtu Kuliah";
+        eventLabel.className = "text-[11.5px] font-bold text-hyPurpleBright mt-0.5";
+        eventSwitch.className = "hy-switch on-purple";
+      } else {
+        eventLabel.textContent = "Normal";
+        eventLabel.className = "text-[11.5px] font-bold text-zinc-400 mt-0.5";
+        eventSwitch.className = "hy-switch";
+      }
+    }
+
+    function getCurrentNowIndex(blocks) {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      let idx = blocks.findIndex(b => nowMins >= toMinutes(b.start) && nowMins < toMinutes(b.end));
+      if (idx === -1) {
+        idx = nowMins < toMinutes(blocks[0].start) ? 0 : blocks.length - 1;
+      }
+      return idx;
+    }
+
+    function renderRouletteTimeline(preservePosition = false) {
+      currentBlocks = buildDailySchedule();
+      const stage = document.getElementById("rouletteStage");
+      stage.innerHTML = "";
+
+      nowBlockIndex = getCurrentNowIndex(currentBlocks);
+      if (!preservePosition) {
+        rouletteIndex = nowBlockIndex;
+      } else {
+        rouletteIndex = Math.max(0, Math.min(currentBlocks.length - 1, rouletteIndex));
+      }
+
+      let doneCount = 0;
+
+      currentBlocks.forEach((b, idx) => {
+        const blockKey = `W${state.week}_${DAYS[state.dayIdx]}_${b.id}`;
+        const isBlockDone = !!state.checks[blockKey];
+        if (isBlockDone) doneCount++;
+
+        const isNow = idx === nowBlockIndex;
+        const dur = (toMinutes(b.end) - toMinutes(b.start) + 1440) % 1440;
+        const durText = dur >= 60 ? `${(dur / 60).toFixed(dur % 60 === 0 ? 0 : 1)} jam` : `${dur} mnt`;
+
+        const subStepsHtml = b.steps.map((stepText, sIdx) => {
+          const subKey = `${blockKey}_sub${sIdx}`;
+          const isSubDone = !!state.checks[subKey];
+          return `
+            <div onclick="event.stopPropagation(); toggleSubCheck('${blockKey}', ${sIdx}, ${b.steps.length})"
+                 class="flex items-start gap-2.5 p-2 rounded-xl bg-white/[0.035] hover:bg-white/[0.07] active:scale-[0.99] transition cursor-pointer">
+              <button type="button"
+                class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-[12px] font-black transition ${
+                  isSubDone
+                    ? "bg-iosMint border-iosMint text-black"
+                    : "border-zinc-500 bg-transparent text-transparent"
+                }">✓</button>
+              <span class="text-[12.5px] leading-snug ${isSubDone ? "line-through text-zinc-500" : "text-zinc-200"}">${stepText}</span>
+            </div>
+          `;
+        }).join("");
+
+        const cardEl = document.createElement("article");
+        cardEl.className = "roulette-card";
+        cardEl.dataset.index = idx;
+
+        cardEl.innerHTML = `
+          <div onclick="focusRouletteIndex(${idx})"
+               class="roulette-surface rounded-2xl border p-4 cursor-pointer shadow-2xl transition-colors duration-200 ${
+                 isNow
+                   ? "bg-cardActive border-hyPurpleBright/40"
+                   : "bg-card border-white/12"
+               }">
+            <!-- Top Row: Sequence Badge (#1, #2...), Time, Category & Master Check -->
+            <div class="roulette-header-content flex items-start justify-between gap-3 transition-opacity duration-200">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-zinc-400 mb-1 tabular-nums">
+                  <span class="px-1.5 py-0.5 rounded-md bg-hyPurple/30 border border-hyPurpleBright/40 text-white text-[10px] font-black">#${idx + 1}</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.accent}"></span>
+                  <span class="text-white">${b.start} – ${b.end}</span>
+                  <span>• ${durText}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/[0.08] text-[9.5px] font-extrabold uppercase tracking-wider" style="color:${b.accent}">
+                    ${b.cat}
+                  </span>
+                  ${isNow ? `<span class="px-1.5 py-0.5 rounded bg-hyPurple text-white text-[9.5px] font-extrabold tracking-wider">NOW</span>` : ""}
+                </div>
+                <h2 class="text-[15.5px] font-extrabold leading-snug ${isBlockDone ? "line-through text-zinc-400" : "text-white"}">
+                  ${b.title}
+                </h2>
+              </div>
+
+              <button type="button"
+                onclick="event.stopPropagation(); toggleMasterCheck('${blockKey}', ${b.steps.length})"
+                aria-label="Selesaikan Blok"
+                class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0 text-[17px] font-black transition active:scale-90 ${
+                  isBlockDone
+                    ? "bg-iosMint border-iosMint text-black"
+                    : "border-zinc-600 bg-white/[0.03] text-transparent hover:border-zinc-400"
+                }">✓</button>
+            </div>
+
+            <!-- Individual Sub-Task Checklists (Smooth Accordion) -->
+            <div class="roulette-details-wrap">
+              <div class="roulette-details-inner">
+                <div class="mt-3 pt-3 border-t border-white/10 space-y-1.5 max-h-[29vh] overflow-y-auto no-scrollbar">
+                  ${subStepsHtml}
+                </div>
+
+                ${b.timers.length ? `
+                  <div class="mt-3 flex flex-wrap gap-1.5">
+                    ${b.timers.map(tm => `
+                      <button type="button" onclick="event.stopPropagation(); openTimer('${tm.label}', ${tm.sec})" class="px-3 py-1.5 rounded-xl bg-pill border border-white/15 text-[11.5px] font-bold text-white active:scale-95 transition">
+                        ${tm.label}
+                      </button>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+        stage.appendChild(cardEl);
+      });
+
+      document.getElementById("completionBadge").textContent = `${doneCount}/${currentBlocks.length} Selesai`;
+      updateRoulettePositions();
+    }
+
+    function updateRoulettePositions() {
+      const stage = document.getElementById("rouletteStage");
+      const cards = stage.querySelectorAll(".roulette-card");
+      const total = cards.length;
+      if (!total) return;
+
+      const virtualIndex = rouletteIndex - (dragDeltaY / 160);
+      const bottomPill = document.getElementById("bottomSlidePill");
+      if (bottomPill) bottomPill.textContent = `${rouletteIndex + 1} / ${total}`;
+
+      const prevBtn = document.getElementById("prevSlideBtn");
+      const nextBtn = document.getElementById("nextSlideBtn");
+      if (prevBtn) prevBtn.disabled = rouletteIndex <= 0;
+      if (nextBtn) nextBtn.disabled = rouletteIndex >= total - 1;
+
+      cards.forEach((card, idx) => {
+        const offset = idx - virtualIndex;
+        const absOffset = Math.abs(offset);
+        const isCenter = absOffset < 0.48;
+
+        if (isDraggingWheel) {
+          card.classList.add("is-dragging");
+        } else {
+          card.classList.remove("is-dragging");
+        }
+
+        const detailsWrap = card.querySelector(".roulette-details-wrap");
+        if (detailsWrap) {
+          if (isCenter) {
+            card.classList.remove("is-background");
+            detailsWrap.classList.add("is-open");
+          } else {
+            card.classList.add("is-background");
+            detailsWrap.classList.remove("is-open");
+          }
+        }
+
+        if (absOffset > 3.4) {
+          card.style.opacity = "0";
+          card.style.pointerEvents = "none";
+          card.style.filter = "blur(7px)";
+          const farSign = offset > 0 ? 1 : -1;
+          card.style.transform = `translate3d(0, ${farSign * 175}px, -260px) scale(0.72)`;
+          return;
+        }
+
+        card.style.pointerEvents = "auto";
+
+        // Top-anchored 3D Stacked Deck + Progressive Depth Blur (3px to 7px on background)
+        const absCapped = Math.min(absOffset, 3.4);
+        const stackY = offset >= 0
+          ? Math.pow(absCapped, 0.78) * 145
+          : -Math.pow(absCapped, 0.72) * 82;
+        const translateZ = -absCapped * 68;
+        const scale = Math.max(0.76, 1 - absCapped * 0.075);
+        const rotateX = Math.max(-14, Math.min(14, -offset * 5));
+        const blurPx = isCenter ? 0 : Math.min(7, 2.2 + (absCapped - 0.45) * 1.9);
+        const opacity = isCenter
+          ? 1
+          : Math.max(0.45, 0.92 - (absCapped - 0.45) * 0.16);
+        const zIndex = 35 - Math.round(absCapped * 10);
+
+        card.style.zIndex = zIndex;
+        card.style.opacity = opacity.toFixed(2);
+        card.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+        card.style.transform = `translate3d(0, ${stackY.toFixed(1)}px, ${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)}) rotateX(${rotateX.toFixed(1)}deg)`;
+      });
+    }
+
+    function focusRouletteIndex(idx) {
+      if (idx === rouletteIndex) return;
+      rouletteIndex = Math.max(0, Math.min(currentBlocks.length - 1, idx));
+      dragDeltaY = 0;
+      if (navigator.vibrate) navigator.vibrate(10);
+      updateRoulettePositions();
+    }
+
+    function stepRoulette(delta) {
+      focusRouletteIndex(rouletteIndex + delta);
+    }
+
+    function setupRouletteGestures() {
+      const vp = document.getElementById("rouletteViewport");
+      let startY = 0;
+      let startTime = 0;
+
+      vp.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        isDraggingWheel = true;
+        dragDeltaY = 0;
+      }, { passive: true });
+
+      vp.addEventListener("touchmove", (e) => {
+        if (!isDraggingWheel) return;
+        dragDeltaY = e.touches[0].clientY - startY;
+        updateRoulettePositions();
+      }, { passive: true });
+
+      vp.addEventListener("touchend", () => {
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = dragDeltaY / elapsed;
+        let movedSteps = Math.round((-dragDeltaY - velocity * 85) / 95);
+        if (movedSteps === 0 && Math.abs(dragDeltaY) > 36) {
+          movedSteps = dragDeltaY < 0 ? 1 : -1;
+        }
+        rouletteIndex = Math.max(0, Math.min(currentBlocks.length - 1, rouletteIndex + movedSteps));
+        dragDeltaY = 0;
+        if (movedSteps !== 0 && navigator.vibrate) navigator.vibrate(12);
+        updateRoulettePositions();
+      });
+
+      let wheelAcc = 0;
+      let wheelResetTimer = null;
+      vp.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        wheelAcc += e.deltaY;
+        clearTimeout(wheelResetTimer);
+        wheelResetTimer = setTimeout(() => { wheelAcc = 0; }, 140);
+
+        if (Math.abs(wheelAcc) >= 38) {
+          stepRoulette(wheelAcc > 0 ? 1 : -1);
+          wheelAcc = 0;
+        }
+      }, { passive: false });
+    }
+
+    function renderAll() {
+      renderHeaderAndDrawer();
+      renderRouletteTimeline(true);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIONS
+    // =========================================================================
+    function toggleControlDrawer() {
+      drawerOpen = !drawerOpen;
+      const drawer = document.getElementById("controlDrawer");
+      const chevron = document.getElementById("drawerChevron");
+      if (drawerOpen) {
+        drawer.classList.add("open");
+        chevron.style.transform = "rotate(180deg)";
+      } else {
+        drawer.classList.remove("open");
+        chevron.style.transform = "rotate(0deg)";
+      }
+    }
+
+    function snapToNow() {
+      if (drawerOpen) toggleControlDrawer();
+      nowBlockIndex = getCurrentNowIndex(currentBlocks);
+      rouletteIndex = nowBlockIndex;
+      dragDeltaY = 0;
+      if (navigator.vibrate) navigator.vibrate(15);
+      renderRouletteTimeline(true);
+    }
+
+    function resetToAutoToday() {
+      state.manualWeekOverride = null;
+      syncRealTimeDateLogic();
+      saveState();
+      renderAll();
+    }
+
+    function toggleMasterCheck(blockKey, stepsCount) {
+      const nextVal = !state.checks[blockKey];
+      state.checks[blockKey] = nextVal;
+      for (let i = 0; i < stepsCount; i++) {
+        state.checks[`${blockKey}_sub${i}`] = nextVal;
+      }
+      if (navigator.vibrate) navigator.vibrate(25);
+      saveState();
+      renderRouletteTimeline(true);
+    }
+
+    function toggleSubCheck(blockKey, subIdx, stepsCount) {
+      const subKey = `${blockKey}_sub${subIdx}`;
+      state.checks[subKey] = !state.checks[subKey];
+
+      let allDone = true;
+      for (let i = 0; i < stepsCount; i++) {
+        if (!state.checks[`${blockKey}_sub${i}`]) {
+          allDone = false;
+          break;
+        }
+      }
+      state.checks[blockKey] = allDone;
+      if (navigator.vibrate) navigator.vibrate(15);
+      saveState();
+      renderRouletteTimeline(true);
+    }
+
+    function toggleDiet() {
+      state.dietMode = state.dietMode === "debloat" ? "maintenance" : "debloat";
+      saveState();
+      renderAll();
+    }
+
+    function toggleEventMode() {
+      state.eventMode = !state.eventMode;
+      saveState();
+      renderAll();
+    }
+
+    function addWater(deltaMl) {
+      const todayKey = getTodayDateKey();
+      if (state.waterDateKey !== todayKey) {
+        state.waterDateKey = todayKey;
+        state.waterMl = 0;
+      }
+      state.waterMl = Math.max(0, (state.waterMl || 0) + deltaMl);
+      if (navigator.vibrate) navigator.vibrate(15);
+      saveState();
+      renderHeaderAndDrawer();
+    }
+
+    function resetWaterToday() {
+      state.waterDateKey = getTodayDateKey();
+      state.waterMl = 0;
+      saveState();
+      renderHeaderAndDrawer();
+    }
+
+    // =========================================================================
+    // 5. BUILT-IN TIMER & AUDIO BEEP
+    // =========================================================================
+    let timerInterval = null;
+    let timerRemaining = 60;
+    let timerInitial = 60;
+    let timerRunning = false;
+
+    function playBeep(freq = 880, duration = 0.25) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function formatClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function openTimer(label, sec) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerInitial = sec;
+      timerRemaining = sec;
+      document.getElementById("timerTitle").textContent = label;
+      document.getElementById("timerClock").textContent = formatClock(sec);
+      document.getElementById("timerStartBtn").textContent = "Mulai";
+      document.getElementById("timerDock").classList.remove("hidden");
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById("timerStartBtn").textContent = "Lanjut";
+      } else {
+        playBeep(660, 0.15);
+        timerRunning = true;
+        document.getElementById("timerStartBtn").textContent = "Jeda";
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          document.getElementById("timerClock").textContent = formatClock(Math.max(0, timerRemaining));
+          if (timerInitial === 720 && timerRemaining === 180) {
+            playBeep(1046, 0.4);
+          }
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            document.getElementById("timerStartBtn").textContent = "Selesai";
+            playBeep(987, 0.5);
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerInitial;
+      document.getElementById("timerClock").textContent = formatClock(timerRemaining);
+      document.getElementById("timerStartBtn").textContent = "Mulai";
+    }
+
+    function closeTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById("timerDock").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 6. TRY OUT CALCULATOR & BACKUP MODALS
+    // =========================================================================
+    function openTryoutModal() {
+      renderTryoutHistory();
+      document.getElementById("tryoutModal").classList.remove("hidden");
+    }
+
+    function openBackupModal() {
+      document.getElementById("backupFeedback").classList.add("hidden");
+      document.getElementById("backupModal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function saveTryout() {
+      const run = Number(document.getElementById("inRun").value) || 0;
+      const pull = Number(document.getElementById("inPull").value) || 0;
+      const push = Number(document.getElementById("inPush").value) || 0;
+      const sit = Number(document.getElementById("inSit").value) || 0;
+      const shuttle = Number(document.getElementById("inShuttle").value) || 0;
+      if (!run && !pull && !push && !sit && !shuttle) return;
+
+      const sRun = Math.min(100, Math.max(0, Math.round(((run - 1600) / (3200 - 1600)) * 100)));
+      const sPull = Math.min(100, Math.round((pull / 17) * 100));
+      const sPush = Math.min(100, Math.round((push / 42) * 100));
+      const sSit = Math.min(100, Math.round((sit / 40) * 100));
+      const sShuttle = shuttle > 0 ? Math.min(100, Math.max(0, Math.round(((22 - shuttle) / (22 - 16.2)) * 100))) : 0;
+
+      const avgB = Math.round((sPull + sPush + sSit + sShuttle) / 4);
+      const total = Math.round((sRun + avgB) / 2);
+
+      state.tryouts.unshift({
+        date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+        week: state.week,
+        run, pull, push, sit, shuttle, total
+      });
+
+      saveState();
+      renderTryoutHistory();
+    }
+
+    function renderTryoutHistory() {
+      const box = document.getElementById("tryoutHistory");
+      if (!state.tryouts.length) {
+        box.innerHTML = `<div class="text-[12px] text-zinc-400 text-center py-2">Belum ada riwayat simulasi Try Out.</div>`;
+        return;
+      }
+      box.innerHTML = state.tryouts.map(item => `
+        <div class="rounded-xl bg-pill p-3 text-[12px]">
+          <div class="flex justify-between items-center">
+            <strong>Minggu ${item.week} • ${item.date}</strong>
+            <span class="text-[16px] font-extrabold text-iosMint">Skor ~${item.total}</span>
+          </div>
+          <div class="text-zinc-400 mt-1 tabular-nums">
+            Lari: ${item.run}m | Pull: ${item.pull} | Push: ${item.push} | Sit: ${item.sit} | Shuttle: ${item.shuttle}s
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportBackup() {
+      const json = JSON.stringify(state);
+      const temp = document.createElement("textarea");
+      temp.value = json;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+
+      const fb = document.getElementById("backupFeedback");
+      fb.textContent = "Kode backup berhasil disalin ke clipboard!";
+      fb.classList.remove("hidden");
+    }
+
+    function importBackup() {
+      const raw = document.getElementById("restoreInput").value.trim();
+      const fb = document.getElementById("backupFeedback");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        saveState();
+        renderAll();
+        closeModal("backupModal");
+      } catch (e) {
+        fb.textContent = "Format kode backup tidak valid.";
+        fb.className = "text-[11px] text-iosCoral font-semibold mt-2 text-center";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const str = `${hh}:${mm}`;
+      document.getElementById("liveClock").textContent = str;
+      document.getElementById("mobileClockInline").textContent = `${str} WIB`;
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    loadState();
+    updateClocks();
+    renderHeaderAndDrawer();
+    renderRouletteTimeline(false);
+    setupRouletteGestures();
+
+    setInterval(() => {
+      const prevDate = state.waterDateKey;
+      syncRealTimeDateLogic();
+      if (prevDate !== state.waterDateKey) {
+        saveState();
+      }
+      updateClocks();
+      renderHeaderAndDrawer();
+      renderRouletteTimeline(true);
+    }, 30000);
+  </script>
+</body>
+</html>
