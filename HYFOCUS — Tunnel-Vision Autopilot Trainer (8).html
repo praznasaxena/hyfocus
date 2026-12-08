@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HYFOCUS" />
+  <title>HYFOCUS — Tunnel-Vision Autopilot Trainer</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2309090B'/%3E%3Cg fill='none' stroke='%236D28D9' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 60 C32 33, 88 33, 106 60 C88 87, 32 87, 14 60 Z'/%3E%3Cpath d='M48 39 A24 24 0 0 0 39 48'/%3E%3Cpath d='M72 39 A24 24 0 0 1 81 48'/%3E%3Cpath d='M39 72 A24 24 0 0 0 48 81'/%3E%3Cpath d='M81 72 A24 24 0 0 1 72 81'/%3E%3Cline x1='60' y1='25' x2='60' y2='42'/%3E%3Cline x1='52' y1='42' x2='68' y2='42'/%3E%3Cline x1='60' y1='95' x2='60' y2='78'/%3E%3Cline x1='52' y1='78' x2='68' y2='78'/%3E%3Cline x1='24' y1='60' x2='41' y2='60'/%3E%3Cline x1='41' y1='52' x2='41' y2='68'/%3E%3Cline x1='96' y1='60' x2='79' y2='60'/%3E%3Cline x1='79' y1='52' x2='79' y2='68'/%3E%3C/g%3E%3Cpath fill='%236D28D9' fill-rule='evenodd' d='M60 49 A11 11 0 1 0 71 60 A11 11 0 0 0 60 49 Z M64.5 52.5 A4.2 4.2 0 1 0 68.7 56.7 A4.2 4.2 0 0 0 64.5 52.5 Z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+          },
+          colors: {
+            void: '#09090B',
+            card: '#0D0D0F',
+            cardActive: '#141418',
+            pill: '#1E1E24',
+            hyPurple: '#6D28D9',
+            hyPurpleBright: '#8B5CF6',
+            iosBlue: '#0A84FF',
+            iosCyan: '#64D2FF',
+            iosOrange: '#FF9F0A',
+            iosCoral: '#FF453A',
+            iosMint: '#30D158',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #09090B;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .hy-glass-header {
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .control-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .control-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .control-drawer-inner {
+      overflow: hidden;
+    }
+
+    .roulette-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #pixelLandscapeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .pixel-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 9, 11, 0.72) 0%,
+        rgba(9, 9, 11, 0.18) 28%,
+        rgba(9, 9, 11, 0.12) 65%,
+        rgba(9, 9, 11, 0.65) 100%
+      );
+    }
+
+    .roulette-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 10%;
+      will-change: transform, opacity;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .roulette-card .roulette-surface {
+      max-height: calc(100dvh - 235px);
+      display: flex;
+      flex-direction: column;
+    }
+    .roulette-card.is-dragging {
+      transition: none;
+    }
+
+    .hy-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: #27272A;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .hy-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hy-switch.on-purple { background: #6D28D9; }
+    .hy-switch.on-mint { background: #30D158; }
+    .hy-switch.on-orange { background: #FF9F0A; }
+    .hy-switch.on-purple::after,
+    .hy-switch.on-mint::after,
+    .hy-switch.on-orange::after {
+      transform: translateX(16px);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.35); }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-void text-white h-[100dvh] overflow-hidden flex flex-col items-center selection:bg-hyPurple selection:text-white">
+
+  <div class="w-full max-w-lg h-[100dvh] overflow-hidden bg-void flex flex-col relative">
+
+    <!-- 1. COMPACT HEADER -->
+    <header class="sticky top-0 z-40 hy-glass-header px-3.5 py-2.5 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-hyPurple/15 border border-hyPurple/40 flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(109,40,217,0.35)]">
+            <svg class="w-5 h-5" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="HYFOCUS Logo">
+              <g fill="none" stroke="#7C3AED" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 60 C31 31, 89 31, 108 60 C89 89, 31 89, 12 60 Z"/>
+                <path d="M47 38 A25 25 0 0 0 38 47"/>
+                <path d="M73 38 A25 25 0 0 1 82 47"/>
+                <path d="M38 73 A25 25 0 0 0 47 82"/>
+                <path d="M82 73 A25 25 0 0 1 73 82"/>
+                <line x1="60" y1="22" x2="60" y2="41"/>
+                <line x1="51" y1="41" x2="69" y2="41"/>
+                <line x1="60" y1="98" x2="60" y2="79"/>
+                <line x1="51" y1="79" x2="69" y2="79"/>
+                <line x1="21" y1="60" x2="40" y2="60"/>
+                <line x1="40" y1="51" x2="40" y2="69"/>
+                <line x1="99" y1="60" x2="80" y2="60"/>
+                <line x1="80" y1="51" x2="80" y2="69"/>
+              </g>
+              <path fill="#7C3AED" fill-rule="evenodd" d="M60 48.5 A11.5 11.5 0 1 0 71.5 60 A11.5 11.5 0 0 0 60 48.5 Z M64.8 52 A4.3 4.3 0 1 0 69.1 56.3 A4.3 4.3 0 0 0 64.8 52 Z"/>
+            </svg>
+          </div>
+
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[15px] font-black tracking-tight text-white">HYFOCUS</span>
+            <span id="compactStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.08] text-hyPurpleBright truncate tabular-nums">
+              DEV • W1 • SEN
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="liveClock" class="text-[11.5px] font-bold tabular-nums text-zinc-400 hidden sm:inline">00:00</span>
+
+          <button onclick="addWater(250)" title="Tambah +250ml Air (Reset Harian Otomatis)" class="px-2 py-1 rounded-lg bg-iosBlue/15 border border-iosBlue/35 text-iosCyan text-[11px] font-bold tabular-nums active:scale-95 transition">
+            💧 <span id="compactWaterVal">0.0</span>L
+          </button>
+
+          <button id="drawerToggleBtn" onclick="toggleControlDrawer()" class="px-2.5 py-1 rounded-lg bg-cardActive border border-white/15 hover:bg-pill active:scale-95 text-[11.5px] font-bold text-white flex items-center gap-1 transition">
+            <span>Kontrol</span>
+            <svg id="drawerChevron" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. COLLAPSIBLE DROPDOWN DRAWER -->
+      <div id="controlDrawer" class="control-drawer">
+        <div class="control-drawer-inner">
+          <div class="pt-3 mt-2.5 border-t border-white/10 space-y-2.5">
+
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                <span>Minggu (W1–W16 • Kickoff 14 Des)</span>
+                <span id="drawerPhaseLabel" class="text-hyPurpleBright">Sandbox (Reset 14 Des)</span>
+              </div>
+              <div id="weekStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                <span>Hari Aktif (Auto Kalender HP)</span>
+                <button onclick="resetToAutoToday()" class="text-[10px] font-bold text-iosCyan hover:underline">Sync Hari Ini</button>
+              </div>
+              <div id="dayStrip" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="toggleDiet()" class="flex items-center justify-between bg-card border border-white/10 rounded-xl px-2.5 py-2 text-left active:scale-[0.98] transition">
+                <div>
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Mode Diet</div>
+                  <div id="dietLabel" class="text-[11.5px] font-bold text-iosMint mt-0.5">Debloat</div>
+                </div>
+                <div id="dietSwitch" class="hy-switch on-mint"></div>
+              </button>
+
+              <button onclick="toggleEventMode()" class="flex items-center justify-between bg-card border border-white/10 rounded-xl px-2.5 py-2 text-left active:scale-[0.98] transition">
+                <div>
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Event Mode</div>
+                  <div id="eventLabel" class="text-[11.5px] font-bold text-zinc-400 mt-0.5">Normal</div>
+                </div>
+                <div id="eventSwitch" class="hy-switch"></div>
+              </button>
+            </div>
+
+            <div class="bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span>💧 Air Hari Ini: <span id="hydroText" class="text-iosCyan tabular-nums">0 / 2.500 ml</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-pill rounded-full overflow-hidden">
+                  <div id="hydroFill" class="h-full bg-iosBlue transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="resetWaterToday()" class="px-2 py-1 rounded-lg bg-iosCoral/15 border border-iosCoral/30 text-iosCoral text-[10.5px] font-bold active:scale-95">Reset</button>
+                <button onclick="addWater(250)" class="px-2 py-1 rounded-lg bg-iosBlue text-white text-[10.5px] font-bold active:scale-95">+250ml</button>
+              </div>
+            </div>
+
+            <!-- Purchase & Try Out Row (Backup Removed) -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openPurchaseModal()" class="py-2.5 px-3 rounded-xl bg-iosOrange/15 border border-iosOrange/40 text-[11.5px] font-extrabold text-iosOrange active:scale-95 transition flex items-center justify-center gap-1.5">
+                <span>🪙 Purchase</span>
+              </button>
+              <button onclick="openTryoutModal()" class="py-2.5 px-3 rounded-xl bg-card border border-white/10 text-[11.5px] font-bold text-white active:scale-95 transition flex items-center justify-center gap-1.5">
+                <span>📊 Try Out</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Progress & Coin Sub-bar -->
+    <div class="px-3.5 pt-2 pb-1 flex items-center justify-between text-[11px] shrink-0 z-30">
+      <div class="flex items-center gap-2">
+        <span id="completionBadge" class="font-bold text-iosMint tabular-nums">0/0 Selesai</span>
+        <span class="text-zinc-600">•</span>
+        <button onclick="openPurchaseModal()" class="font-extrabold text-iosOrange tabular-nums flex items-center gap-1 active:scale-95 transition">
+          <span>🪙</span><span id="headerCoinBalance">0</span>
+        </button>
+        <span class="text-zinc-600">•</span>
+        <span id="mobileClockInline" class="font-bold text-zinc-400 tabular-nums">00:00 WIB</span>
+      </div>
+      <span class="text-[10.5px] font-semibold text-zinc-500">Geser atas/bawah</span>
+    </div>
+
+    <!-- 3. FOCUSED CARD STAGE + PIXEL LANDSCAPE -->
+    <main id="rouletteViewport" class="roulette-viewport px-3.5">
+      <canvas id="pixelLandscapeCanvas"></canvas>
+      <div class="pixel-vignette"></div>
+      <div id="rouletteStage" class="relative z-10 w-full h-full"></div>
+    </main>
+
+    <!-- 4. BOTTOM-LEFT EYE TOGGLE & BOTTOM-CENTER NAVIGATION CAPSULE -->
+    <button id="toggleCardVisBtn" onclick="toggleCardVisibility()" aria-label="Sembunyikan/Tampilkan Kartu" title="Sembunyikan/Tampilkan Kartu" style="z-index: 45;" class="fixed bottom-4 left-4 w-11 h-11 rounded-full bg-cardActive/95 backdrop-blur-xl border border-white/15 hover:bg-white/15 active:scale-90 flex items-center justify-center text-zinc-200 shadow-[0_12px_32px_rgba(0,0,0,0.9)] transition">
+      <svg id="eyeIconOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <svg id="eyeIconClosed" class="w-4 h-4 hidden text-hyPurpleBright" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+      </svg>
+    </button>
+
+    <nav style="z-index: 45;" class="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-cardActive/95 backdrop-blur-xl border border-white/15 rounded-full px-2.5 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.9)]">
+      <button id="prevSlideBtn" onclick="stepRoulette(-1)" aria-label="Task Sebelumnya" class="w-9 h-9 rounded-full bg-pill hover:bg-white/15 active:scale-90 flex items-center justify-center text-white transition disabled:opacity-30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
+      <span id="bottomSlidePill" class="text-[11.5px] font-extrabold tabular-nums text-zinc-200 px-1.5 min-w-[44px] text-center">1 / 8</span>
+
+      <button onclick="snapToNow()" class="px-2.5 py-1.5 rounded-full bg-hyPurple/25 border border-hyPurpleBright/45 text-hyPurpleBright text-[11px] font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-hyPurpleBright live-dot"></span>
+        <span>NOW</span>
+      </button>
+
+      <button id="nextSlideBtn" onclick="stepRoulette(1)" aria-label="Task Berikutnya" class="w-9 h-9 rounded-full bg-pill hover:bg-white/15 active:scale-90 flex items-center justify-center text-white transition disabled:opacity-30">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- BUILT-IN TIMER DOCK -->
+    <div id="timerDock" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-md z-50 bg-cardActive/95 backdrop-blur-xl border border-white/20 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between">
+      <div>
+        <div id="timerTitle" class="text-[10.5px] font-extrabold uppercase tracking-wider text-iosOrange">TIMER AKTIF</div>
+        <div id="timerClock" class="text-[26px] font-extrabold tabular-nums leading-tight">01:00</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="timerStartBtn" onclick="toggleTimer()" class="px-3.5 py-2 rounded-xl bg-iosMint text-black text-[12px] font-extrabold active:scale-95">Mulai</button>
+        <button onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-pill text-white text-[12px] font-bold active:scale-95">Reset</button>
+        <button onclick="closeTimer()" class="px-2.5 py-2 rounded-xl bg-iosCoral/20 text-iosCoral text-[12px] font-extrabold active:scale-95">✕</button>
+      </div>
+    </div>
+
+    <!-- TRY OUT SCORE CALCULATOR MODAL -->
+    <div id="tryoutModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end justify-center">
+      <div class="bg-cardActive w-full max-w-lg rounded-t-3xl border-t border-white/15 p-5 pb-8 max-h-[85vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-[16px] font-extrabold">📊 Kalkulator & Riwayat Try Out</h3>
+          <button onclick="closeModal('tryoutModal')" class="w-8 h-8 rounded-full bg-pill text-white font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Lari 12 Menit (Meter)</label>
+            <input type="number" id="inRun" placeholder="Target 100: 3200+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Pull-Up (60 Detik)</label>
+            <input type="number" id="inPull" placeholder="Target 100: 17+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Push-Up (60 Detik)</label>
+            <input type="number" id="inPush" placeholder="Target 100: 42+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Sit-Up (60 Detik)</label>
+            <input type="number" id="inSit" placeholder="Target 100: 40+" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">Shuttle Run 3x10m (Detik)</label>
+            <input type="number" step="0.1" id="inShuttle" placeholder="Target 100: ≤ 16.2 dtk" class="w-full bg-pill border border-white/10 rounded-xl px-3 py-2 text-[14px] font-bold text-white" />
+          </div>
+        </div>
+        <button onclick="saveTryout()" class="w-full py-3 rounded-xl bg-hyPurple text-white font-extrabold text-[14px] mb-4 active:scale-[0.99]">
+          Hitung & Simpan Skor
+        </button>
+        <div id="tryoutHistory" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- PURCHASE / CHEAT MEAL STORE MODAL -->
+    <div id="purchaseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end justify-center">
+      <div class="bg-cardActive w-full max-w-lg rounded-t-3xl border-t border-white/15 p-5 pb-8 max-h-[85vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="text-[16px] font-extrabold">🪙 Cheat Meal Store (1 Porsi)</h3>
+            <p class="text-[11px] text-zinc-400 mt-0.5">3 hari disiplin penuh = 1 gelas minuman manis</p>
+          </div>
+          <button onclick="closeModal('purchaseModal')" class="w-8 h-8 rounded-full bg-pill text-white font-bold">✕</button>
+        </div>
+
+        <div class="rounded-2xl bg-iosOrange/10 border border-iosOrange/35 p-3.5 mb-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-iosOrange">Saldo Koin Kamu</div>
+            <div class="text-[24px] font-black text-white tabular-nums leading-tight mt-0.5">
+              🪙 <span id="modalCoinBalance">0</span> <span class="text-[12px] font-bold text-zinc-400">Koin</span>
+            </div>
+          </div>
+          <div class="text-right text-[10.5px] text-zinc-400 leading-snug">
+            <div>Sub-task rutin: <strong class="text-iosOrange">+10</strong></div>
+            <div>Workout & CPNS: <strong class="text-iosOrange">+20–25</strong></div>
+          </div>
+        </div>
+
+        <div id="purchaseFeedback" class="hidden mb-3 px-3 py-2 rounded-xl text-[11.5px] font-bold text-center"></div>
+
+        <div id="cheatMenuList" class="space-y-2 mb-4"></div>
+
+        <div class="border-t border-white/10 pt-3">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Riwayat Redeem Cheat Meal</div>
+          <div id="purchaseHistoryList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE, DAILY AUTO-RESET WATER & REAL-TIME WEEK/DAY ENGINE
+    // =========================================================================
+    const STORAGE_KEY = "hyfocus_autopilot_v2";
+    const KICKOFF_DATE_ISO = "2026-12-14";
+    const DAYS = ["SEN", "SEL", "RAB", "KAM", "JUM", "SAB", "MIN"];
+
+    const CHEAT_MENU = [
+      {
+        id: "sweet_drink",
+        icon: "🧋",
+        name: "1 Gelas Minuman Manis / Kopi Susu",
+        desc: "Es kopi susu gula aren, boba, atau teh manis favorit (1 gelas reguler)",
+        price: 700
+      },
+      {
+        id: "snack_portion",
+        icon: "🥟",
+        name: "1 Porsi Kecil Camilan / Gorengan",
+        desc: "3–4 potong gorengan, dimsum, atau jajanan sore (1 porsi wajar)",
+        price: 950
+      },
+      {
+        id: "cheat_meal",
+        icon: "🍛",
+        name: "1 Porsi Makan Enak Bebas",
+        desc: "Nasi Padang, ayam geprek, mie ayam, atau bakso (1 porsi penuh)",
+        price: 1650
+      },
+      {
+        id: "cheat_premium",
+        icon: "🍔",
+        name: "1 Porsi Cheat Meal Spesial",
+        desc: "Burger, ramen, pizza slice, atau martabak mini (1 porsi)",
+        price: 2400
+      }
+    ];
+
+    let state = {
+      startDateISO: KICKOFF_DATE_ISO,
+      officialResetDone: false,
+      manualWeekOverride: null,
+      week: 1,
+      dayIdx: 0,
+      dietMode: "debloat",
+      eventMode: false,
+      waterDateKey: "",
+      waterMl: 0,
+      coins: 0,
+      purchases: [],
+      checks: {},
+      tryouts: []
+    };
+
+    let drawerOpen = false;
+    let cardsHidden = false;
+    let rouletteIndex = 0;
+    let nowBlockIndex = 0;
+    let currentBlocks = [];
+    let isDraggingWheel = false;
+    let dragDeltaY = 0;
+
+    function getTodayDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isBeforeKickoff() {
+      return getTodayDateKey() < KICKOFF_DATE_ISO;
+    }
+
+    function getDeviceDayIndex() {
+      const jsDay = new Date().getDay();
+      return jsDay === 0 ? 6 : jsDay - 1;
+    }
+
+    function computeAutoWeek(startISO) {
+      if (!startISO) return 1;
+      const start = new Date(startISO + "T00:00:00");
+      const today = new Date(getTodayDateKey() + "T00:00:00");
+      const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+      if (diffDays <= 0) return 1;
+      return Math.min(16, Math.floor(diffDays / 7) + 1);
+    }
+
+    function syncRealTimeDateLogic() {
+      const todayKey = getTodayDateKey();
+      state.startDateISO = KICKOFF_DATE_ISO;
+
+      if (todayKey >= KICKOFF_DATE_ISO && !state.officialResetDone) {
+        state.officialResetDone = true;
+        state.manualWeekOverride = null;
+        state.waterDateKey = todayKey;
+        state.waterMl = 0;
+        state.coins = 0;
+        state.purchases = [];
+        state.checks = {};
+        state.tryouts = [];
+      }
+
+      if (state.waterDateKey !== todayKey) {
+        state.waterDateKey = todayKey;
+        state.waterMl = 0;
+      }
+
+      state.dayIdx = getDeviceDayIndex();
+
+      if (state.manualWeekOverride !== null) {
+        state.week = state.manualWeekOverride;
+      } else {
+        state.week = computeAutoWeek(KICKOFF_DATE_ISO);
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      syncRealTimeDateLogic();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. 16-WEEK PROGRESSION & DAILY SCHEDULE GENERATOR
+    // =========================================================================
+    function getPhaseLabel(w) {
+      if (w <= 4) return "Fase 1: Fondasi";
+      if (w <= 8) return "Fase 2: V-Taper & Volume";
+      if (w <= 12) return "Fase 3: Peak 10 KM";
+      return "Fase 4: Samapta & Try Out";
+    }
+
+    function getRunSpec(w, isLongRun) {
+      if (!isLongRun) {
+        if (w <= 2) return "Lari Santai / Jalan-Jogging 30 menit (Pace nyaman, napas hidung)";
+        if (w <= 4) return "Lari Kontinu 3.5 – 4 km tanpa berhenti + 4x Strides 60m";
+        if (w <= 6) return "Lari Tempo 4.5 km + 4x Interval 200m (Istirahat 60 dtk)";
+        if (w <= 8) return "Lari 5 km steady + 5x Interval 300m kecepatan tes";
+        if (w <= 10) return "Lari 5.5 km + 6x Interval 400m (Target pace < 3:45/km)";
+        if (w <= 12) return "Lari 6 km + Pyramid Interval (200m-400m-400m-200m)";
+        return "Speed Sharpening: 6x 400m All-Out Samapta Pace (Rest 90 dtk) + 1.5 km cool down";
+      } else {
+        if (w === 1) return "Long Run Fondasi: 5 km santai tanpa target waktu";
+        if (w === 2) return "Long Run Fondasi: 5.5 km konsisten";
+        if (w === 3) return "Long Run Fondasi: 6 km + 5 menit latihan kelincahan kaki";
+        if (w === 5) return "Long Run Progresif: 6.5 km (1 km terakhir dipercepat)";
+        if (w === 6) return "Long Run Progresif: 7 km stabil";
+        if (w === 7) return "Long Run Progresif: 7.5 km";
+        if (w === 9) return "Long Run Endurance: 8.5 km";
+        if (w === 10) return "Long Run Endurance: 9 km";
+        if (w === 11) return "Long Run Endurance: 9.5 km";
+        return "PEAK LONG RUN: 10 KM Non-Stop (Kunci stamina penuh tes Samapta)";
+      }
+    }
+
+    function isTryoutSunday(w) {
+      return w === 4 || w === 8 || w === 12 || w >= 13;
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function buildDailySchedule() {
+      const w = state.week;
+      const d = state.dayIdx;
+      const isDebloat = state.dietMode === "debloat";
+      const isEvent = state.eventMode;
+
+      const blocks = [];
+
+      blocks.push({
+        id: "wake",
+        start: "05:00",
+        end: "05:30",
+        coinPerStep: 10,
+        cat: "Hidrasi & Cahaya",
+        accent: "#0A84FF",
+        title: "Bangun, 500ml Air Putih & Sinar Matahari",
+        steps: [
+          "Minum 500 ml air putih langsung setelah bangun tidur untuk rehidrasi sel.",
+          "Keluar rumah/teras 5–10 menit terkena cahaya pagi untuk mengunci ritme sirkadian.",
+          "Cek postur lidah menempel penuh di langit-langit mulut (mewing posture)."
+        ],
+        timers: []
+      });
+
+      blocks.push({
+        id: "breakfast",
+        start: "05:30",
+        end: "06:00",
+        coinPerStep: 10,
+        cat: "Nutrisi & Wajah/Mata",
+        accent: "#64D2FF",
+        title: isDebloat ? "Sarapan Rapid Debloat + 5m Wajah & Mata" : "Sarapan Tinggi Protein + 5m Wajah & Mata",
+        steps: isDebloat ? [
+          "3 butir telur rebus + 1 pisang matang (kalium) + dark cocoa murni seduh air hangat tanpa gula.",
+          "Nol garam tambahan & nol gorengan pagi ini.",
+          "5 menit latihan rahang/leher (Chin Tucks 3x15, Neck Curls 2x15) & otot mata (Pencil Push-Ups 15x)."
+        ] : [
+          "3 telur + 2 potong tempe/tahu kukus/panggang + 1 pisang + dark cocoa murni.",
+          "5 menit latihan rahang/leher (Chin Tucks, Neck Curls) & koordinasi mata (Pencil Push-Ups)."
+        ],
+        timers: [{ label: "⏱ 5m Wajah & Mata", sec: 300 }]
+      });
+
+      blocks.push({
+        id: "prep",
+        start: "06:00",
+        end: "07:00",
+        coinPerStep: 10,
+        cat: "Persiapan Harian",
+        accent: "#A1A1AA",
+        title: d === 4 ? "Persiapan Hari Libur Kerja (Jumat Pagi)" : (d === 5 ? "Persiapan Kuliah Weekend" : "Persiapan Narik & Bekal Air 1.5 Liter"),
+        steps: [
+          "Siapkan botol minum 1,5 liter untuk dibawa agar target 2,5L tercapai tanpa minuman manis.",
+          d === 5 ? "Mode Sabtu Kuliah: Fokus hidrasi & makanan bersih kampus (Rest Day total)." : "Pastikan HP, power bank, dan perlengkapan siap sebelum jam 07:00."
+        ],
+        timers: []
+      });
+
+      if (d === 4) {
+        blocks.push({
+          id: "fri_workout",
+          start: "08:00",
+          end: "09:15",
+          coinPerStep: 25,
+          cat: "Lari Utama (Jumat)",
+          accent: "#FF453A",
+          title: `Sesi Lari Utama Jumat (Minggu ${w})`,
+          steps: [
+            `Target: ${getRunSpec(w, false)}`,
+            "Pemanasan dinamis 5 menit (leg swings, high knees, ankle circles).",
+            "Selesaikan sesi fisik pagi ini karena sore–malam Jumat dikunci khusus tugas kuliah."
+          ],
+          timers: [
+            { label: "🏃 Lari 12 Menit", sec: 720 },
+            { label: "⏱ Rest 60s", sec: 60 }
+          ]
+        });
+
+        blocks.push({
+          id: "lunch",
+          start: "12:30",
+          end: "13:15",
+          coinPerStep: 10,
+          cat: "Nutrisi Siang",
+          accent: "#30D158",
+          title: isDebloat ? "Makan Siang Debloat + Air Kelapa" : "Makan Siang Atletis + Jalan 10m",
+          steps: isDebloat ? [
+            "Dada ayam/ikan kukus/panggang + tahu/tempe tanpa kecap asin + sayur hijau + 1 gelas air kelapa murni.",
+            "Jalan santai 10 menit setelah makan."
+          ] : [
+            "Nasi porsi terkontrol + dada ayam/telur/tempe + sayur + air putih 500 ml.",
+            "Jalan santai 10 menit setelah makan."
+          ],
+          timers: []
+        });
+
+        blocks.push({
+          id: "fri_study",
+          start: "15:30",
+          end: "18:00",
+          coinPerStep: 20,
+          cat: "Tugas Kuliah",
+          accent: "#8B5CF6",
+          title: "Blok Fokus Tugas Kuliah (Jumat Sore)",
+          steps: [
+            "Selesaikan seluruh tugas kuliah Kelas Karyawan sebelum makan malam.",
+            "Terapkan aturan mata 20-20-20 setiap 20 menit menatap layar."
+          ],
+          timers: []
+        });
+      } else if (d === 5) {
+        blocks.push({
+          id: "sat_campus",
+          start: "07:00",
+          end: "17:00",
+          coinPerStep: 10,
+          cat: "Kuliah Sabtu (Rest)",
+          accent: "#8B5CF6",
+          title: "Kelas Karyawan & Rest Day Pemulihan Otot",
+          steps: [
+            "Hari ini 100% Rest Day olahraga berat agar sistem saraf & otot pulih optimal.",
+            "Target hidrasi tetap 2.500 ml bertahap di sela jam kuliah.",
+            "Makan siang (12:00–13:00): Pilih lauk tinggi protein, hindari kuah bersantan & gorengan."
+          ],
+          timers: []
+        });
+      } else {
+        if (d === 6) {
+          const tryout = isTryoutSunday(w);
+          blocks.push({
+            id: "sun_morning",
+            start: "07:00",
+            end: "08:45",
+            coinPerStep: 25,
+            cat: tryout ? "TRY OUT SAMAPTA" : "Long Run Minggu",
+            accent: "#FF453A",
+            title: tryout ? `SIMULASI TRY OUT PENUH (Minggu ${w})` : `Long Run Minggu (Minggu ${w})`,
+            steps: tryout ? [
+              "Samapta A: Lari 12 Menit maksimal (Target nilai 100: ≥ 3.200m).",
+              "Istirahat 10 mnt, lanjut Samapta B: Pull-Up 60d (17+), Sit-Up 60d (40+), Push-Up 60d (42+), Shuttle Run (≤ 16.2d).",
+              "Catat semua hasil di tombol 'Try Out' pada menu Kontrol."
+            ] : [
+              `Target: ${getRunSpec(w, true)}`,
+              "Jaga irama napas tetap stabil dan hindari sprint di 2 km pertama."
+            ],
+            timers: [
+              { label: "🏃 Lari 12 Menit", sec: 720 },
+              { label: "⏱ Tes 60 Detik", sec: 60 }
+            ]
+          });
+        }
+
+        blocks.push({
+          id: "work_block",
+          start: d === 6 ? "09:30" : "07:00",
+          end: isEvent ? "18:00" : "14:00",
+          coinPerStep: 10,
+          cat: isEvent ? "EVENT MODE AKTIF" : "Kerja Lapangan",
+          accent: isEvent ? "#FF9F0A" : "#A1A1AA",
+          title: isEvent ? "Blok Kerja Panjang / Event (s/d 18:00)" : (d === 6 ? "Aktivitas Siang / Narik Opsional" : "Blok Kerja Lapangan (07:00 – 14:00)"),
+          steps: isEvent ? [
+            "Mode Event Aktif: Workout sore otomatis digeser ke Express Circuit 15 Menit pukul 18:35.",
+            "Tetap minum 250–500 ml air tiap 2 jam di sela kesibukan event."
+          ] : [
+            "Fokus operasional di jalan. Minum 250 ml air setiap selesai beberapa pengantaran.",
+            "Hindari minuman kemasan manis, kopi susu gula aren, dan camilan tinggi garam."
+          ],
+          timers: []
+        });
+
+        blocks.push({
+          id: "lunch",
+          start: "12:30",
+          end: "13:15",
+          coinPerStep: 10,
+          cat: "Nutrisi Siang",
+          accent: "#30D158",
+          title: isDebloat ? "Makan Siang Debloat + Air Kelapa" : "Makan Siang Tinggi Protein + Jalan 10m",
+          steps: isDebloat ? [
+            "Tahu/tempe + dada ayam/telur tanpa kecap asin/saus botolan + lalapan + air kelapa murni.",
+            "Jalan kaki santai 10 menit sebelum lanjut aktivitas."
+          ] : [
+            "Nasi porsi sedang + protein hewani/nabati (ayam/telur/tempe/tahu) + sayur.",
+            "Jalan santai 10 menit setelah makan."
+          ],
+          timers: []
+        });
+
+        if (!isEvent && d !== 6) {
+          let wTitle = "";
+          let wSteps = [];
+          let wTimers = [];
+
+          if (d === 0 || d === 3) {
+            wTitle = `Sesi A: V-Taper Bahu/Dada & Samapta (W${w})`;
+            wSteps = [
+              "Pull-Up / Inverted Row: 4 set x maks repetisi (Rest 90 dtk).",
+              "Elevated Pike Push-Up (Bahu V-Taper): 4 set x 10–15 rep (Rest 60 dtk).",
+              "Push-Up Tempo & Tes 60 Detik: 4 set (Rest 60 dtk).",
+              "Sit-Up & Hollow Body Hold: 4 set (Rest 45 dtk)."
+            ];
+            wTimers = [
+              { label: "⏱ Tes 60 Detik", sec: 60 },
+              { label: "⏱ Rest 60s", sec: 60 },
+              { label: "⏱ Rest 90s", sec: 90 }
+            ];
+          } else if (d === 1) {
+            wTitle = `Sesi Lari & Interval (Minggu ${w})`;
+            wSteps = [
+              `Target: ${getRunSpec(w, false)}`,
+              "Selesai maksimal jam 17:30 agar sempat mandi & siap belajar CPNS jam 18:45."
+            ];
+            wTimers = [
+              { label: "🏃 Lari 12 Menit", sec: 720 },
+              { label: "⏱ Rest 60s", sec: 60 }
+            ];
+          } else if (d === 2) {
+            wTitle = `Sesi B: Punggung Lebar & Shuttle Run (W${w})`;
+            wSteps = [
+              "Wide-Grip Pull-Up / Towel Row: 4 set (Rest 90 dtk).",
+              "Chin-Up / Bicep Curl Beban Tas: 3 set x 12 rep (Rest 60 dtk).",
+              "Shuttle Run Angka 8 (Kelincahan): 6x lintasan 3x10m (Rest 60 dtk).",
+              "Plank & Leg Raises: 3 set x 45 detik."
+            ];
+            wTimers = [
+              { label: "⏱ Tes 60 Detik", sec: 60 },
+              { label: "⏱ Rest 60s", sec: 60 }
+            ];
+          }
+
+          blocks.push({
+            id: "workout_main",
+            start: "15:00",
+            end: "16:30",
+            coinPerStep: 20,
+            cat: d === 1 ? "Lari Samapta" : "Workout V-Taper",
+            accent: d === 1 ? "#FF453A" : "#FF9F0A",
+            title: wTitle,
+            steps: wSteps,
+            timers: wTimers
+          });
+        }
+      }
+
+      blocks.push({
+        id: "dinner",
+        start: isEvent ? "18:05" : "18:00",
+        end: "18:30",
+        coinPerStep: 15,
+        cat: "Makan Malam (Cutoff)",
+        accent: "#30D158",
+        title: "Makan Malam Terakhir (Min. 3,5 Jam Sebelum Tidur)",
+        steps: [
+          "Selesaikan makan berat maksimal pukul 18:30 agar wajah tajam saat bangun pagi.",
+          isDebloat
+            ? "Tahu/tempe kukus atau telur rebus + sayur bening tanpa garam berlebih (nol karbo berat)."
+            : "Fokus protein (tempe/tahu/ayam/telur) + serat sayur, hindari gorengan & makanan asin.",
+          "Jalan santai ringan 5–10 menit setelah makan."
+        ],
+        timers: []
+      });
+
+      if (isEvent && d !== 5) {
+        blocks.push({
+          id: "event_express",
+          start: "18:35",
+          end: "18:55",
+          coinPerStep: 20,
+          cat: "Express Circuit",
+          accent: "#FF9F0A",
+          title: "Express Circuit 15 Menit (Pengganti Sore)",
+          steps: [
+            "3 putaran tanpa henti (istirahat 45 dtk antar putaran):",
+            "Push-Up 45 dtk + Sit-Up 45 dtk + Squat Jump 45 dtk + Plank 45 dtk."
+          ],
+          timers: [
+            { label: "⏱ Circuit 45s", sec: 45 },
+            { label: "⏱ Rest 45s", sec: 45 }
+          ]
+        });
+      }
+
+      if (d !== 4) {
+        blocks.push({
+          id: "cpns_study",
+          start: isEvent ? "19:00" : "18:45",
+          end: "20:30",
+          coinPerStep: 20,
+          cat: "Belajar CPNS",
+          accent: "#8B5CF6",
+          title: d === 5 ? "Review Materi Kuliah & Soal SKD" : "Blok Belajar SKD CPNS (TWK / TIU / TKP)",
+          steps: [
+            "Fokus latihan soal CAT CPNS (Pemeriksa Keimigrasian) selama 60–90 menit.",
+            "Terapkan aturan mata 20-20-20 tiap 20 menit menatap layar."
+          ],
+          timers: []
+        });
+      }
+
+      blocks.push({
+        id: "night_routine",
+        start: "20:30",
+        end: "21:30",
+        coinPerStep: 15,
+        cat: "Cutoff Air & Wajah/Mata",
+        accent: "#64D2FF",
+        title: "Stop Minum Banyak + 5m Wajah, Leher & Mata",
+        steps: [
+          "CUTOFF HIDRASI (20:30): Hentikan minum air dalam jumlah besar agar wajah tidak sembab.",
+          "Sesi Malam 5 Menit: Chin Tucks 3x15, Neck Curls 2x15, dan latihan fokus mata (Pencil Push-Ups)."
+        ],
+        timers: [{ label: "⏱ 5m Wajah & Mata", sec: 300 }]
+      });
+
+      blocks.push({
+        id: "sleep",
+        start: "21:30",
+        end: "22:00",
+        coinPerStep: 15,
+        cat: "Pemulihan & Tidur",
+        accent: "#6D28D9",
+        title: "Wind-Down Tanpa Layar & Tidur (22:00 WIB)",
+        steps: [
+          "Matikan layar HP/laptop pukul 21:30 untuk memaksimalkan melatonin & hormon pertumbuhan.",
+          "Posisi lidah di langit-langit mulut, bernapas lewat hidung, tidur tepat pukul 22:00."
+        ],
+        timers: []
+      });
+
+      return blocks;
+    }
+
+    // =========================================================================
+    // 3. HEADER, DRAWER & FOCUSED CARD DECK ENGINE
+    // =========================================================================
+    function detectDemoType(stepText) {
+      const t = stepText.toLowerCase();
+      if (t.includes("chin tuck") || t.includes("neck curl")) return "neck";
+      if (t.includes("pencil push")) return "eyes";
+      if (t.includes("pike push")) return "pike";
+      if (t.includes("pull-up") || t.includes("chin-up") || t.includes("inverted row") || t.includes("towel row")) return "pullup";
+      if (t.includes("push-up")) return "pushup";
+      if (t.includes("hollow body")) return "hollow";
+      if (t.includes("sit-up")) return "situp";
+      if (t.includes("shuttle run")) return "shuttle";
+      if (t.includes("squat jump")) return "squat";
+      if (t.includes("leg raise")) return "legraise";
+      if (t.includes("plank")) return "plank";
+      return null;
+    }
+
+    const DEMO_LABELS = {
+      neck: "Chin Tucks & Neck Curls",
+      eyes: "Pencil Push-Ups (Mata)",
+      pike: "Elevated Pike Push-Up",
+      pullup: "Pull-Up / Row",
+      pushup: "Push-Up Tempo",
+      hollow: "Hollow Body Hold",
+      situp: "Sit-Up Samapta",
+      shuttle: "Shuttle Run 3x10m",
+      squat: "Squat Jump",
+      legraise: "Leg Raises",
+      plank: "Plank Core"
+    };
+
+    let activeDemo = null; // { key: string, type: string, label: string }
+
+    function toggleStepDemo(subKey, demoType) {
+      if (activeDemo && activeDemo.key === subKey) {
+        activeDemo = null;
+      } else {
+        activeDemo = {
+          key: subKey,
+          type: demoType,
+          label: DEMO_LABELS[demoType] || "Demo Gerakan"
+        };
+      }
+      renderRouletteDeck(true);
+    }
+
+    function renderHeaderAndDrawer() {
+      const dayName = DAYS[state.dayIdx];
+      const dietShort = state.dietMode === "debloat" ? "Debloat" : "Maint";
+      const evShort = state.eventMode ? " • Event" : "";
+      const devBadge = isBeforeKickoff() ? "DEV • " : "";
+      document.getElementById("compactStatusPill").textContent = `${devBadge}W${state.week} • ${dayName} • ${dietShort}${evShort}`;
+      document.getElementById("drawerPhaseLabel").textContent = isBeforeKickoff()
+        ? "Sandbox (Reset 14 Des)"
+        : getPhaseLabel(state.week);
+
+      const ml = state.waterMl || 0;
+      document.getElementById("compactWaterVal").textContent = (ml / 1000).toFixed(ml % 1000 === 0 ? 1 : 2);
+      document.getElementById("hydroText").textContent = `${ml.toLocaleString("id-ID")} / 2.500 ml`;
+      document.getElementById("hydroFill").style.width = `${Math.min(100, Math.round((ml / 2500) * 100))}%`;
+
+      const coinBalance = state.coins || 0;
+      const headerCoinEl = document.getElementById("headerCoinBalance");
+      if (headerCoinEl) headerCoinEl.textContent = coinBalance.toLocaleString("id-ID");
+      const modalCoinEl = document.getElementById("modalCoinBalance");
+      if (modalCoinEl) modalCoinEl.textContent = coinBalance.toLocaleString("id-ID");
+
+      const weekStrip = document.getElementById("weekStrip");
+      weekStrip.innerHTML = "";
+      for (let i = 1; i <= 16; i++) {
+        const btn = document.createElement("button");
+        const isTO = isTryoutSunday(i);
+        const active = state.week === i;
+        btn.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+          active
+            ? "bg-hyPurple text-white border-hyPurpleBright"
+            : isTO
+              ? "bg-card text-iosOrange border-iosOrange/40"
+              : "bg-card text-zinc-400 border-white/10"
+        }`;
+        btn.textContent = `W${i}`;
+        btn.onclick = () => {
+          state.manualWeekOverride = i;
+          state.week = i;
+          saveState();
+          renderAll(false);
+        };
+        weekStrip.appendChild(btn);
+      }
+
+      const dayStrip = document.getElementById("dayStrip");
+      dayStrip.innerHTML = "";
+      DAYS.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        const active = state.dayIdx === idx;
+        btn.className = `py-1.5 rounded-lg text-[11px] font-bold border transition ${
+          active
+            ? "bg-hyPurple text-white border-hyPurpleBright"
+            : "bg-card text-zinc-400 border-white/10"
+        }`;
+        btn.textContent = name;
+        btn.onclick = () => {
+          state.dayIdx = idx;
+          saveState();
+          renderAll(false);
+        };
+        dayStrip.appendChild(btn);
+      });
+
+      const dietLabel = document.getElementById("dietLabel");
+      const dietSwitch = document.getElementById("dietSwitch");
+      if (state.dietMode === "debloat") {
+        dietLabel.textContent = "Debloat";
+        dietLabel.className = "text-[11.5px] font-bold text-iosMint mt-0.5";
+        dietSwitch.className = "hy-switch on-mint";
+      } else {
+        dietLabel.textContent = "Maintenance";
+        dietLabel.className = "text-[11.5px] font-bold text-iosCyan mt-0.5";
+        dietSwitch.className = "hy-switch on-purple";
+      }
+
+      const eventLabel = document.getElementById("eventLabel");
+      const eventSwitch = document.getElementById("eventSwitch");
+      if (state.eventMode) {
+        eventLabel.textContent = "ON (s/d 18:00)";
+        eventLabel.className = "text-[11.5px] font-bold text-iosOrange mt-0.5";
+        eventSwitch.className = "hy-switch on-orange";
+      } else {
+        eventLabel.textContent = "Normal (14:00)";
+        eventLabel.className = "text-[11.5px] font-bold text-zinc-400 mt-0.5";
+        eventSwitch.className = "hy-switch";
+      }
+    }
+
+    function getCurrentNowIndex(blocks) {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      let idx = blocks.findIndex(b => nowMins >= toMinutes(b.start) && nowMins < toMinutes(b.end));
+      if (idx === -1) {
+        idx = nowMins < toMinutes(blocks[0].start) ? 0 : blocks.length - 1;
+      }
+      return idx;
+    }
+
+    function renderRouletteDeck(preserveIndex = false) {
+      currentBlocks = buildDailySchedule();
+      const stage = document.getElementById("rouletteStage");
+      stage.innerHTML = "";
+
+      nowBlockIndex = getCurrentNowIndex(currentBlocks);
+      if (!preserveIndex) {
+        rouletteIndex = nowBlockIndex;
+      } else {
+        rouletteIndex = Math.max(0, Math.min(currentBlocks.length - 1, rouletteIndex));
+      }
+
+      let doneCount = 0;
+
+      currentBlocks.forEach((b, idx) => {
+        const blockKey = `W${state.week}_${DAYS[state.dayIdx]}_${b.id}`;
+        const isBlockDone = !!state.checks[blockKey];
+        if (isBlockDone) doneCount++;
+
+        const isNow = idx === nowBlockIndex;
+        const dur = (toMinutes(b.end) - toMinutes(b.start) + 1440) % 1440;
+        const durText = dur >= 60 ? `${(dur / 60).toFixed(dur % 60 === 0 ? 0 : 1)} jam` : `${dur} mnt`;
+
+        const coinReward = b.coinPerStep || 10;
+        const subStepsHtml = b.steps.map((stepText, sIdx) => {
+          const subKey = `${blockKey}_sub${sIdx}`;
+          const isSubDone = !!state.checks[subKey];
+          const demoType = detectDemoType(stepText);
+          const isDemoPlaying = activeDemo && activeDemo.key === subKey;
+          return `
+            <div onclick="event.stopPropagation(); toggleSubCheck('${blockKey}', ${sIdx}, ${b.steps.length}, ${coinReward})"
+                 class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.99] transition cursor-pointer">
+              <button type="button"
+                class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-[12px] font-black transition ${
+                  isSubDone
+                    ? "bg-iosMint border-iosMint text-black"
+                    : "border-zinc-500 bg-transparent text-transparent"
+                }">✓</button>
+              <span class="flex-1 text-[12.5px] leading-snug ${isSubDone ? "line-through text-zinc-500" : "text-zinc-200"}">${stepText}</span>
+              <div class="shrink-0 mt-0.5 flex flex-col items-end gap-1">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums ${
+                  isSubDone
+                    ? "bg-iosMint/15 text-iosMint"
+                    : "bg-iosOrange/15 text-iosOrange"
+                }">+${coinReward}🪙</span>
+                ${demoType ? `
+                  <button type="button"
+                    onclick="event.stopPropagation(); toggleStepDemo('${subKey}', '${demoType}')"
+                    aria-label="Peragakan Gerakan"
+                    class="w-full min-w-[36px] h-5 rounded-md border flex items-center justify-center text-[9.5px] font-black transition active:scale-90 ${
+                      isDemoPlaying
+                        ? "bg-hyPurple border-hyPurpleBright text-white shadow-[0_0_8px_rgba(139,92,246,0.6)]"
+                        : "bg-white/[0.08] border-white/15 text-zinc-200 hover:bg-white/15"
+                    }">${isDemoPlaying ? "■" : "▶"}</button>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const cardEl = document.createElement("article");
+        cardEl.className = "roulette-card";
+        cardEl.dataset.index = idx;
+
+        cardEl.innerHTML = `
+          <div class="roulette-surface rounded-2xl border p-4 shadow-2xl transition-colors duration-200 ${
+                 isNow
+                   ? "bg-cardActive/95 border-hyPurpleBright/45"
+                   : "bg-card/95 border-white/12"
+               }">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-zinc-400 mb-1 tabular-nums">
+                  <span class="px-1.5 py-0.5 rounded-md bg-white/12 text-white text-[10px] font-black">#${idx + 1}</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.accent}"></span>
+                  <span class="text-white">${b.start} – ${b.end}</span>
+                  <span>• ${durText}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/10 text-[9.5px] font-extrabold uppercase tracking-wider" style="color:${b.accent}">
+                    ${b.cat}
+                  </span>
+                  ${isNow ? `<span class="px-1.5 py-0.5 rounded bg-hyPurple text-white text-[9.5px] font-extrabold tracking-wider">SEKARANG</span>` : ""}
+                </div>
+                <h2 class="text-[16px] font-extrabold leading-snug ${isBlockDone ? "line-through text-zinc-400" : "text-white"}">
+                  ${b.title}
+                </h2>
+              </div>
+
+              <button type="button"
+                onclick="event.stopPropagation(); toggleMasterCheck('${blockKey}', ${b.steps.length}, ${coinReward})"
+                aria-label="Selesaikan Blok"
+                class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0 text-[17px] font-black transition active:scale-90 ${
+                  isBlockDone
+                    ? "bg-iosMint border-iosMint text-black"
+                    : "border-zinc-600 bg-white/[0.03] text-transparent hover:border-zinc-400"
+                }">✓</button>
+            </div>
+
+            <div class="subtask-scroll-area mt-3 pt-3 border-t border-white/10 space-y-1.5 max-h-[26vh] overflow-y-auto no-scrollbar" style="touch-action: pan-y;">
+              ${subStepsHtml}
+            </div>
+
+            ${b.timers.length ? `
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${b.timers.map(tm => `
+                  <button type="button" onclick="event.stopPropagation(); openTimer('${tm.label}', ${tm.sec})" class="px-3 py-1.5 rounded-xl bg-pill border border-white/15 text-[11.5px] font-bold text-white active:scale-95 transition">
+                    ${tm.label}
+                  </button>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+        stage.appendChild(cardEl);
+      });
+
+      document.getElementById("completionBadge").textContent = `${doneCount}/${currentBlocks.length} Selesai`;
+      updateRoulettePositions();
+    }
+
+    function updateRoulettePositions() {
+      const stage = document.getElementById("rouletteStage");
+      const cards = stage.querySelectorAll(".roulette-card");
+      const total = cards.length;
+      if (!total) return;
+
+      const virtualIndex = rouletteIndex - (dragDeltaY / 160);
+      document.getElementById("bottomSlidePill").textContent = `${rouletteIndex + 1} / ${total}`;
+
+      const prevBtn = document.getElementById("prevSlideBtn");
+      const nextBtn = document.getElementById("nextSlideBtn");
+      if (prevBtn) prevBtn.disabled = rouletteIndex <= 0;
+      if (nextBtn) nextBtn.disabled = rouletteIndex >= total - 1;
+
+      cards.forEach((card, idx) => {
+        const offset = idx - virtualIndex;
+        const absOffset = Math.abs(offset);
+        const isCenter = absOffset < 0.48;
+
+        if (isDraggingWheel) {
+          card.classList.add("is-dragging");
+        } else {
+          card.classList.remove("is-dragging");
+        }
+
+        if (!isCenter && absOffset > 0.35) {
+          card.style.opacity = "0";
+          card.style.pointerEvents = "none";
+          card.style.zIndex = "5";
+          const outY = offset > 0 ? 22 : -22;
+          card.style.transform = `translate3d(0, ${outY}px, 0) scale(0.97)`;
+          return;
+        }
+
+        const fadeRatio = Math.max(0, Math.min(1, 1 - absOffset * 2.2));
+        const subtleShiftY = offset * 18;
+        card.style.pointerEvents = fadeRatio > 0.4 ? "auto" : "none";
+        card.style.zIndex = isCenter ? "30" : "10";
+        card.style.opacity = fadeRatio.toFixed(2);
+        card.style.transform = `translate3d(0, ${subtleShiftY.toFixed(1)}px, 0) scale(${(0.97 + 0.03 * fadeRatio).toFixed(3)})`;
+      });
+    }
+
+    function stepRoulette(delta) {
+      if (!currentBlocks.length) return;
+      rouletteIndex = Math.max(0, Math.min(currentBlocks.length - 1, rouletteIndex + delta));
+      dragDeltaY = 0;
+      updateRoulettePositions();
+    }
+
+    function snapToNow() {
+      if (!currentBlocks.length) return;
+      nowBlockIndex = getCurrentNowIndex(currentBlocks);
+      rouletteIndex = nowBlockIndex;
+      dragDeltaY = 0;
+      updateRoulettePositions();
+    }
+
+    function toggleCardVisibility() {
+      cardsHidden = !cardsHidden;
+      const stage = document.getElementById("rouletteStage");
+      const btn = document.getElementById("toggleCardVisBtn");
+      const eyeOpen = document.getElementById("eyeIconOpen");
+      const eyeClosed = document.getElementById("eyeIconClosed");
+
+      stage.style.transition = "opacity 0.2s ease";
+      stage.style.opacity = cardsHidden ? "0" : "1";
+      stage.style.pointerEvents = cardsHidden ? "none" : "auto";
+
+      eyeOpen.classList.toggle("hidden", cardsHidden);
+      eyeClosed.classList.toggle("hidden", !cardsHidden);
+      btn.classList.toggle("bg-hyPurple/25", cardsHidden);
+      btn.classList.toggle("border", cardsHidden);
+      btn.classList.toggle("border-hyPurpleBright/45", cardsHidden);
+    }
+
+    (function initWheelGestures() {
+      const viewport = document.getElementById("rouletteViewport");
+      let startY = 0;
+      let startX = 0;
+      let wheelCooldown = false;
+      let scrollingSubtask = false;
+
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        const subArea = e.target.closest(".subtask-scroll-area");
+        if (subArea && subArea.scrollHeight > subArea.clientHeight + 2) {
+          scrollingSubtask = true;
+          isDraggingWheel = false;
+          return;
+        }
+        scrollingSubtask = false;
+        isDraggingWheel = true;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        dragDeltaY = 0;
+      }, { passive: true });
+
+      viewport.addEventListener("touchmove", (e) => {
+        if (scrollingSubtask || !isDraggingWheel || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const dx = e.touches[0].clientX - startX;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          dragDeltaY = dy;
+          updateRoulettePositions();
+        }
+      }, { passive: true });
+
+      viewport.addEventListener("touchend", () => {
+        if (scrollingSubtask) {
+          scrollingSubtask = false;
+          return;
+        }
+        if (!isDraggingWheel) return;
+        isDraggingWheel = false;
+        if (dragDeltaY < -42 && rouletteIndex < currentBlocks.length - 1) {
+          rouletteIndex++;
+        } else if (dragDeltaY > 42 && rouletteIndex > 0) {
+          rouletteIndex--;
+        }
+        dragDeltaY = 0;
+        updateRoulettePositions();
+      });
+
+      viewport.addEventListener("wheel", (e) => {
+        const subArea = e.target.closest(".subtask-scroll-area");
+        if (subArea && subArea.scrollHeight > subArea.clientHeight + 2) {
+          const atTop = subArea.scrollTop <= 0 && e.deltaY < 0;
+          const atBottom = subArea.scrollTop + subArea.clientHeight >= subArea.scrollHeight - 1 && e.deltaY > 0;
+          if (!atTop && !atBottom) return;
+        }
+        e.preventDefault();
+        if (wheelCooldown) return;
+        if (Math.abs(e.deltaY) > 18) {
+          wheelCooldown = true;
+          stepRoulette(e.deltaY > 0 ? 1 : -1);
+          setTimeout(() => { wheelCooldown = false; }, 220);
+        }
+      }, { passive: false });
+    })();
+
+    // =========================================================================
+    // 4. INTERACTIVE CONTROLS, INDIVIDUAL SUB-TASK CHECKS & COIN ECONOMY
+    // =========================================================================
+    function toggleControlDrawer() {
+      drawerOpen = !drawerOpen;
+      const drawer = document.getElementById("controlDrawer");
+      const chevron = document.getElementById("drawerChevron");
+      drawer.classList.toggle("open", drawerOpen);
+      chevron.style.transform = drawerOpen ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    function toggleMasterCheck(blockKey, stepsCount, coinPerStep = 10) {
+      const targetState = !state.checks[blockKey];
+      state.checks[blockKey] = targetState;
+      let coinDiff = 0;
+      for (let i = 0; i < stepsCount; i++) {
+        const subKey = `${blockKey}_sub${i}`;
+        const wasSubDone = !!state.checks[subKey];
+        if (targetState && !wasSubDone) {
+          coinDiff += coinPerStep;
+        } else if (!targetState && wasSubDone) {
+          coinDiff -= coinPerStep;
+        }
+        state.checks[subKey] = targetState;
+      }
+      state.coins = Math.max(0, (state.coins || 0) + coinDiff);
+      saveState();
+      renderAll(true);
+    }
+
+    function toggleSubCheck(blockKey, subIdx, stepsCount, coinPerStep = 10) {
+      const subKey = `${blockKey}_sub${subIdx}`;
+      const nextSubState = !state.checks[subKey];
+      state.checks[subKey] = nextSubState;
+
+      state.coins = Math.max(0, (state.coins || 0) + (nextSubState ? coinPerStep : -coinPerStep));
+
+      let allSubDone = true;
+      for (let i = 0; i < stepsCount; i++) {
+        if (!state.checks[`${blockKey}_sub${i}`]) {
+          allSubDone = false;
+          break;
+        }
+      }
+      state.checks[blockKey] = allSubDone;
+      saveState();
+      renderAll(true);
+    }
+
+    function addWater(ml) {
+      syncRealTimeDateLogic();
+      state.waterMl = Math.min(4000, (state.waterMl || 0) + ml);
+      saveState();
+      renderHeaderAndDrawer();
+    }
+
+    function resetWaterToday() {
+      state.waterDateKey = getTodayDateKey();
+      state.waterMl = 0;
+      saveState();
+      renderHeaderAndDrawer();
+    }
+
+    function toggleDiet() {
+      state.dietMode = state.dietMode === "debloat" ? "maintenance" : "debloat";
+      saveState();
+      renderAll(true);
+    }
+
+    function toggleEventMode() {
+      state.eventMode = !state.eventMode;
+      saveState();
+      renderAll(false);
+    }
+
+    function resetToAutoToday() {
+      state.manualWeekOverride = null;
+      syncRealTimeDateLogic();
+      saveState();
+      renderAll(false);
+    }
+
+    function renderAll(preserveIndex = false) {
+      renderHeaderAndDrawer();
+      renderRouletteDeck(preserveIndex);
+    }
+
+    // =========================================================================
+    // 5. BUILT-IN TIMER ENGINE (WITH WEB AUDIO BEEP)
+    // =========================================================================
+    let timerInterval = null;
+    let timerTotalSec = 60;
+    let timerLeftSec = 60;
+    let timerRunning = false;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function openTimer(label, sec) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerTotalSec = sec;
+      timerLeftSec = sec;
+      document.getElementById("timerTitle").textContent = label;
+      document.getElementById("timerClock").textContent = formatTimer(sec);
+      document.getElementById("timerStartBtn").textContent = "Mulai";
+      document.getElementById("timerDock").classList.remove("hidden");
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = "Lanjut";
+      } else {
+        timerRunning = true;
+        btn.textContent = "Jeda";
+        timerInterval = setInterval(() => {
+          timerLeftSec--;
+          document.getElementById("timerClock").textContent = formatTimer(Math.max(0, timerLeftSec));
+          if (timerLeftSec <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = "Selesai";
+            playBeep();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerLeftSec = timerTotalSec;
+      document.getElementById("timerClock").textContent = formatTimer(timerTotalSec);
+      document.getElementById("timerStartBtn").textContent = "Mulai";
+    }
+
+    function closeTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById("timerDock").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 6. TRY OUT CALCULATOR & PURCHASE STORE MODALS
+    // =========================================================================
+    function openTryoutModal() {
+      renderTryoutHistory();
+      document.getElementById("tryoutModal").classList.remove("hidden");
+    }
+
+    function openPurchaseModal() {
+      const fb = document.getElementById("purchaseFeedback");
+      if (fb) fb.classList.add("hidden");
+      renderPurchaseModal();
+      document.getElementById("purchaseModal").classList.remove("hidden");
+    }
+
+    function renderPurchaseModal() {
+      const balance = state.coins || 0;
+      document.getElementById("modalCoinBalance").textContent = balance.toLocaleString("id-ID");
+
+      const menuList = document.getElementById("cheatMenuList");
+      menuList.innerHTML = CHEAT_MENU.map(item => {
+        const canAfford = balance >= item.price;
+        const falta = item.price - balance;
+        return `
+          <div class="rounded-2xl bg-card border border-white/10 p-3 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center text-[20px] shrink-0">
+                ${item.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="text-[13px] font-extrabold text-white leading-snug">${item.name}</div>
+                <div class="text-[11px] text-zinc-400 leading-snug mt-0.5">${item.desc}</div>
+              </div>
+            </div>
+            <button onclick="redeemCheatMeal('${item.id}')"
+              ${canAfford ? "" : "disabled"}
+              class="shrink-0 px-3 py-2 rounded-xl text-[11.5px] font-extrabold tabular-nums transition ${
+                canAfford
+                  ? "bg-iosOrange text-black active:scale-95 shadow-md"
+                  : "bg-pill text-zinc-500 border border-white/10 cursor-not-allowed"
+              }">
+              ${canAfford ? `🪙 ${item.price}` : `Kurang ${falta}`}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const historyList = document.getElementById("purchaseHistoryList");
+      const purchases = state.purchases || [];
+      if (!purchases.length) {
+        historyList.innerHTML = `<div class="text-[11.5px] text-zinc-500 text-center py-3">Belum ada redeem cheat meal. Kumpulkan koin dari disiplin sub-task harian!</div>`;
+      } else {
+        historyList.innerHTML = purchases.map(p => `
+          <div class="rounded-xl bg-card border border-white/10 px-3 py-2 flex items-center justify-between text-[11.5px]">
+            <div>
+              <span class="font-bold text-white">${p.icon} ${p.name}</span>
+              <span class="text-zinc-500 ml-1.5">• ${p.date}</span>
+            </div>
+            <span class="font-extrabold text-iosOrange tabular-nums">-${p.price} 🪙</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function redeemCheatMeal(itemId) {
+      const item = CHEAT_MENU.find(m => m.id === itemId);
+      if (!item) return;
+      const balance = state.coins || 0;
+      const fb = document.getElementById("purchaseFeedback");
+
+      if (balance < item.price) {
+        fb.textContent = `Koin belum cukup! Butuh ${item.price - balance} koin lagi.`;
+        fb.className = "mb-3 px-3 py-2 rounded-xl text-[11.5px] font-bold text-center bg-iosCoral/15 text-iosCoral border border-iosCoral/30";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      state.coins = balance - item.price;
+      state.purchases = state.purchases || [];
+      state.purchases.unshift({
+        id: item.id,
+        icon: item.icon,
+        name: item.name,
+        price: item.price,
+        date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short" })
+      });
+
+      saveState();
+      renderHeaderAndDrawer();
+      renderPurchaseModal();
+
+      fb.textContent = `Berhasil redeem ${item.icon} ${item.name}! Nikmati 1 porsi tanpa rasa bersalah.`;
+      fb.className = "mb-3 px-3 py-2 rounded-xl text-[11.5px] font-bold text-center bg-iosMint/15 text-iosMint border border-iosMint/30";
+      fb.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function calcScore(val, minVal, maxVal, inverse = false) {
+      if (isNaN(val) || val <= 0) return 0;
+      if (!inverse) {
+        if (val >= maxVal) return 100;
+        if (val <= minVal) return 10;
+        return Math.round(((val - minVal) / (maxVal - minVal)) * 90 + 10);
+      } else {
+        if (val <= maxVal) return 100;
+        if (val >= minVal) return 10;
+        return Math.round(((minVal - val) / (minVal - maxVal)) * 90 + 10);
+      }
+    }
+
+    function saveTryout() {
+      const run = parseFloat(document.getElementById("inRun").value);
+      const pull = parseFloat(document.getElementById("inPull").value);
+      const push = parseFloat(document.getElementById("inPush").value);
+      const sit = parseFloat(document.getElementById("inSit").value);
+      const shuttle = parseFloat(document.getElementById("inShuttle").value);
+
+      const sA = calcScore(run, 1600, 3200, false);
+      const sPull = calcScore(pull, 1, 17, false);
+      const sPush = calcScore(push, 10, 42, false);
+      const sSit = calcScore(sit, 10, 40, false);
+      const sShuttle = calcScore(shuttle, 22.0, 16.2, true);
+      const sB = Math.round((sPull + sPush + sSit + sShuttle) / 4);
+      const total = Math.round((sA + sB) / 2);
+
+      state.tryouts.unshift({
+        week: state.week,
+        date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short" }),
+        run: run || 0,
+        pull: pull || 0,
+        push: push || 0,
+        sit: sit || 0,
+        shuttle: shuttle || 0,
+        total
+      });
+      saveState();
+      renderTryoutHistory();
+    }
+
+    function renderTryoutHistory() {
+      const box = document.getElementById("tryoutHistory");
+      if (!state.tryouts.length) {
+        box.innerHTML = `<div class="text-[12px] text-zinc-500 text-center py-4">Belum ada catatan Try Out.</div>`;
+        return;
+      }
+      box.innerHTML = state.tryouts.map(t => `
+        <div class="bg-card border border-white/10 rounded-xl p-3 flex justify-between items-center">
+          <div>
+            <div class="text-[12px] font-extrabold text-white">Minggu ${t.week} • ${t.date}</div>
+            <div class="text-[11px] text-zinc-400">Lari ${t.run}m • Pull ${t.pull} • Push ${t.push} • Sit ${t.sit} • Shuttle ${t.shuttle}d</div>
+          </div>
+          <div class="text-[20px] font-black text-iosMint tabular-nums">${t.total}</div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. REAL-TIME CLOCK & MINUTE WATCHER
+    // =========================================================================
+    let lastCheckedMinute = -1;
+    let lastCheckedDateKey = "";
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const timeStr = `${hh}:${mm}`;
+
+      const liveEl = document.getElementById("liveClock");
+      const inlineEl = document.getElementById("mobileClockInline");
+      if (liveEl) liveEl.textContent = timeStr;
+      if (inlineEl) inlineEl.textContent = `${timeStr} WIB`;
+
+      const todayKey = getTodayDateKey();
+      if (lastCheckedDateKey && lastCheckedDateKey !== todayKey) {
+        syncRealTimeDateLogic();
+        saveState();
+        renderAll(false);
+      }
+      lastCheckedDateKey = todayKey;
+
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      if (lastCheckedMinute !== -1 && lastCheckedMinute !== curMin && currentBlocks.length) {
+        const latestNowIdx = getCurrentNowIndex(currentBlocks);
+        if (latestNowIdx !== nowBlockIndex) {
+          renderRouletteDeck(true);
+        }
+      }
+      lastCheckedMinute = curMin;
+    }
+
+    // =========================================================================
+    // 8. DETAILED REAL-TIME PIXEL ART LANDSCAPE ENGINE
+    // =========================================================================
+    (function initPixelLandscape() {
+      const canvas = document.getElementById("pixelLandscapeCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const PW = 220;
+      const PH = 340;
+      canvas.width = PW;
+      canvas.height = PH;
+
+      const stars = Array.from({ length: 48 }, (_, i) => ({
+        x: (i * 53 + 17) % PW,
+        y: (i * 31 + 11) % 148,
+        phase: i * 1.1,
+        big: i % 5 === 0
+      }));
+
+      const clouds = [
+        { x: 18, y: 40, w: 36, speed: 0.035, layer: 1 },
+        { x: 118, y: 28, w: 44, speed: 0.025, layer: 1 },
+        { x: 175, y: 56, w: 28, speed: 0.045, layer: 0 },
+        { x: 64, y: 66, w: 32, speed: 0.055, layer: 0 }
+      ];
+
+      const birds = [
+        { x: 42, y: 84, speed: 0.14, phase: 0 },
+        { x: 52, y: 88, speed: 0.14, phase: 1.4 },
+        { x: 155, y: 72, speed: 0.11, phase: 2.6 }
+      ];
+
+      const flowers = [
+        { x: 18, yOffset: 5, colIdx: 0 },
+        { x: 34, yOffset: 9, colIdx: 1 },
+        { x: 62, yOffset: 6, colIdx: 2 },
+        { x: 96, yOffset: 11, colIdx: 0 },
+        { x: 132, yOffset: 5, colIdx: 1 },
+        { x: 168, yOffset: 8, colIdx: 2 },
+        { x: 196, yOffset: 6, colIdx: 0 }
+      ];
+
+      function getTimePalette(h) {
+        if (h >= 5 && h < 7.5) {
+          return {
+            mode: "sunrise",
+            sky: ["#1a1638", "#3b2259", "#783265", "#c85566", "#f48c64", "#ffd180"],
+            sunY: 146 - ((h - 5) / 2.5) * 44,
+            sunColor: "#fff3b0",
+            sunRim: "rgba(255, 196, 107, 0.38)",
+            starAlpha: Math.max(0, 1 - (h - 5) / 1.5),
+            cloudMain: "#ffb4a2",
+            cloudShade: "#b56576",
+            farHill: "#2d1e46",
+            nearHill: "#1f1635",
+            lighthouseBody: "#e2e8f0",
+            lighthouseStripe: "#e11d48",
+            beaconOn: h < 6.2,
+            seaDeep: "#252459",
+            seaMid: "#473578",
+            seaShore: "#7a4988",
+            sparkle: "#ffd180",
+            foam: "rgba(255, 224, 178, 0.32)",
+            grassBase: "#142923",
+            grassMid: "#1e3f32",
+            grassLight: "#2f5e46",
+            grassTip: "#4d8a64",
+            flowerColors: ["#ffd180", "#ff8fab", "#fff3b0"]
+          };
+        } else if (h >= 7.5 && h < 16) {
+          return {
+            mode: "day",
+            sky: ["#0c4a6e", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd"],
+            sunY: 50 + Math.abs(h - 12) * 5,
+            sunColor: "#fef9c3",
+            sunRim: "rgba(254, 240, 138, 0.35)",
+            starAlpha: 0,
+            cloudMain: "#ffffff",
+            cloudShade: "#cbd5e1",
+            farHill: "#1e6091",
+            nearHill: "#184e77",
+            lighthouseBody: "#f8fafc",
+            lighthouseStripe: "#ef4444",
+            beaconOn: false,
+            seaDeep: "#0369a1",
+            seaMid: "#0284c7",
+            seaShore: "#0ea5e9",
+            sparkle: "#e0f2fe",
+            foam: "rgba(255, 255, 255, 0.42)",
+            grassBase: "#14532d",
+            grassMid: "#166534",
+            grassLight: "#22c55e",
+            grassTip: "#4ade80",
+            flowerColors: ["#fef08a", "#ffffff", "#fda4af"]
+          };
+        } else if (h >= 16 && h < 18.75) {
+          const p = (h - 16) / 2.75;
+          return {
+            mode: "sunset",
+            sky: ["#17153b", "#3d1e5d", "#832a65", "#c84b5b", "#f07b54", "#fbbf63"],
+            sunY: 88 + p * 74,
+            sunColor: "#ffe58f",
+            sunRim: "rgba(251, 146, 60, 0.42)",
+            starAlpha: Math.max(0, (p - 0.5) * 1.4),
+            cloudMain: "#ff9e7d",
+            cloudShade: "#9d446e",
+            farHill: "#281942",
+            nearHill: "#1b112e",
+            lighthouseBody: "#cbd5e1",
+            lighthouseStripe: "#be123c",
+            beaconOn: p > 0.45,
+            seaDeep: "#241e4e",
+            seaMid: "#4a276b",
+            seaShore: "#8a3c74",
+            sparkle: "#fdba74",
+            foam: "rgba(254, 215, 170, 0.35)",
+            grassBase: "#112620",
+            grassMid: "#1a382d",
+            grassLight: "#295240",
+            grassTip: "#3f785c",
+            flowerColors: ["#fdba74", "#f472b6", "#fde047"]
+          };
+        } else {
+          return {
+            mode: "night",
+            sky: ["#03040a", "#070a19", "#0c122b", "#131c40", "#1b2754", "#24346b"],
+            sunY: 56,
+            sunColor: "#fef08a",
+            sunRim: "rgba(254, 240, 138, 0.15)",
+            starAlpha: 0.95,
+            cloudMain: "#1e293b",
+            cloudShade: "#0f172a",
+            farHill: "#090d1e",
+            nearHill: "#050814",
+            lighthouseBody: "#94a3b8",
+            lighthouseStripe: "#991b1b",
+            beaconOn: true,
+            seaDeep: "#070e24",
+            seaMid: "#0c1738",
+            seaShore: "#13234f",
+            sparkle: "#93c5fd",
+            foam: "rgba(147, 197, 253, 0.22)",
+            grassBase: "#071310",
+            grassMid: "#0c1f1a",
+            grassLight: "#143028",
+            grassTip: "#1e473b",
+            flowerColors: ["#93c5fd", "#c084fc", "#fde047"]
+          };
+        }
+      }
+
+      // Autonomous Pixel Tiger Companion on the grass
+      const tiger = {
+        x: 68,
+        yOffset: 16,
+        dir: 1,
+        state: "idle",
+        timer: 140,
+        playTimer: 0,
+        animPhase: 0
+      };
+
+      // Giant Pixel Whale Companion in the ocean (continuous swimming, no teleport)
+      const whale = {
+        x: 158,
+        y: 214,
+        dir: -1, // -1 = swimming left, 1 = swimming right
+        speed: 0.24,
+        state: "swim", // "swim" | "spout" | "breach"
+        timer: 95,
+        progress: 0,
+        startX: 158
+      };
+
+      function triggerWhaleAction(forcedAction = null) {
+        if (whale.state !== "swim" && !forcedAction) return;
+        whale.state = forcedAction || (Math.random() < 0.52 ? "spout" : "breach");
+        whale.progress = 0;
+        // Keep whale within safe horizontal bounds before starting a wide forward leap
+        if (whale.state === "breach") {
+          if (whale.dir === 1 && whale.x > PW - 68) whale.dir = -1;
+          if (whale.dir === -1 && whale.x < 68) whale.dir = 1;
+        }
+        whale.startX = whale.x;
+      }
+
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * PW;
+        const py = ((e.clientY - rect.top) / rect.height) * PH;
+        const contour = Math.floor(Math.sin(tiger.x * 0.04) * 2 + Math.cos(tiger.x * 0.11) * 1.5);
+        const ty = 256 + contour + tiger.yOffset;
+        if (Math.abs(px - tiger.x) <= 22 && Math.abs(py - (ty - 5)) <= 20) {
+          tiger.state = "play";
+          tiger.playTimer = 75;
+          tiger.animPhase = 0;
+        }
+        // Tap ocean whale area to trigger parabolic breach from its current spot
+        if (py >= 175 && py <= 246 && Math.abs(px - whale.x) <= 46) {
+          triggerWhaleAction("breach");
+        }
+        if (activeDemo) {
+          // Tap close-up box or trainer on right side of grass to close demo
+          const inCloseup = (activeDemo.type === "neck" || activeDemo.type === "eyes") && px >= 122 && px <= 212 && py >= 232 && py <= 290;
+          const inTrainer = Math.abs(px - 156) <= 24 && Math.abs(py - 266) <= 22;
+          if (inCloseup || inTrainer) {
+            activeDemo = null;
+            renderRouletteDeck(true);
+          }
+        }
+      });
+
+      function updateAndDrawWhale(horizonY, grassStartY, pal) {
+        const waterY = horizonY + 42;
+        whale.y = waterY;
+
+        const isNight = pal.mode === "night";
+        const bodyDark = isNight ? "#334155" : "#475569";
+        const bodyMid = isNight ? "#475569" : "#64748b";
+        const bodyHighlight = isNight ? "#64748b" : "#94a3b8";
+        const bellyCol = isNight ? "#cbd5e1" : "#f1f5f9";
+        const sprayCol = isNight ? "#e2e8f0" : "#ffffff";
+
+        if (whale.state === "swim") {
+          // Continuous smooth underwater cruising
+          whale.x += whale.dir * whale.speed;
+          if (whale.x > PW - 34) {
+            whale.x = PW - 34;
+            whale.dir = -1;
+          } else if (whale.x < 34) {
+            whale.x = 34;
+            whale.dir = 1;
+          }
+
+          whale.timer--;
+          if (whale.timer <= 0) {
+            triggerWhaleAction();
+          }
+
+          // Subtle translucent dorsal wake & soft tint (no dark black line)
+          const wx = Math.round(whale.x);
+          const bob = Math.round(Math.sin(tick * 1.8));
+          ctx.fillStyle = isNight ? "rgba(71, 85, 105, 0.28)" : "rgba(15, 76, 117, 0.22)";
+          ctx.fillRect(wx - 15, waterY + 2 + bob, 30, 3);
+          ctx.fillRect(wx - 10, waterY + 1 + bob, 18, 1);
+
+          // Trailing wake foam behind the whale
+          ctx.fillStyle = pal.foam;
+          const wakeOffset = whale.dir === 1 ? -18 : 10;
+          ctx.fillRect(wx + wakeOffset, waterY + 1, 9, 1);
+          ctx.fillRect(wx + wakeOffset - whale.dir * 6, waterY + 2, 5, 1);
+          return;
+        }
+
+        if (whale.state === "spout") {
+          // Keeps gliding forward slowly while surfacing to spout
+          whale.x += whale.dir * (whale.speed * 0.65);
+          if (whale.x > PW - 34) { whale.x = PW - 34; whale.dir = -1; }
+          if (whale.x < 34) { whale.x = 34; whale.dir = 1; }
+
+          whale.progress += 0.012;
+          if (whale.progress >= 1) {
+            whale.state = "swim";
+            whale.timer = 110 + Math.floor(Math.random() * 80);
+            return;
+          }
+
+          const wx = Math.round(whale.x);
+          ctx.save();
+          ctx.translate(wx, waterY);
+          if (whale.dir === 1) ctx.scale(-1, 1);
+
+          const emerge = Math.sin(whale.progress * Math.PI);
+          const riseY = Math.round(emerge * 7);
+
+          ctx.fillStyle = bodyDark;
+          ctx.fillRect(-22, -riseY, 42, riseY + 1);
+          ctx.fillRect(-18, -riseY - 3, 30, 3);
+          ctx.fillStyle = bodyMid;
+          ctx.fillRect(-16, -riseY - 2, 24, 2);
+          if (riseY >= 4) {
+            ctx.fillStyle = "#09090b";
+            ctx.fillRect(-17, -riseY + 2, 2, 2);
+            ctx.fillStyle = bellyCol;
+            ctx.fillRect(-21, -riseY + 4, 10, 1);
+          }
+
+          if (whale.progress > 0.18 && whale.progress < 0.85) {
+            const spoutNorm = Math.sin(((whale.progress - 0.18) / 0.67) * Math.PI);
+            const spoutH = Math.round(spoutNorm * 22);
+            const bhX = -9;
+            const bhY = -riseY - 3;
+
+            ctx.fillStyle = sprayCol;
+            ctx.fillRect(bhX, bhY - spoutH, 2, spoutH);
+            if (spoutH > 6) {
+              const spread = Math.round(spoutNorm * 7);
+              ctx.fillRect(bhX - spread, bhY - spoutH, spread * 2 + 2, 2);
+              ctx.fillRect(bhX - spread - 2, bhY - spoutH + 2, 3, 2);
+              ctx.fillRect(bhX + spread + 1, bhY - spoutH + 2, 3, 2);
+              ctx.fillRect(bhX - spread - 3, bhY - spoutH + 5, 1, 2);
+              ctx.fillRect(bhX + spread + 4, bhY - spoutH + 5, 1, 2);
+            }
+          }
+
+          ctx.fillStyle = sprayCol;
+          ctx.fillRect(-25, 0, 48, 2);
+          ctx.fillRect(-21, 2, 40, 1);
+          ctx.restore();
+        } else if (whale.state === "breach") {
+          // Forward parabolic leap starting directly from whale.startX and landing at startX + travelSpan * dir
+          whale.progress += 0.013;
+          const travelSpan = 48;
+          const curX = Math.round(whale.startX + whale.progress * travelSpan * whale.dir);
+          whale.x = Math.max(34, Math.min(PW - 34, curX));
+
+          if (whale.progress >= 1) {
+            whale.state = "swim";
+            whale.timer = 115 + Math.floor(Math.random() * 80);
+            return;
+          }
+
+          const arc = Math.sin(whale.progress * Math.PI);
+          const jumpY = Math.round(arc * 27);
+          const pitchAngle = (whale.progress - 0.5) * 1.15;
+
+          ctx.save();
+          ctx.translate(whale.x, waterY);
+
+          // Clip strictly above the waterline so emerging/diving is crisp
+          ctx.beginPath();
+          ctx.rect(-75, -75, 150, 76);
+          ctx.clip();
+
+          ctx.save();
+          if (whale.dir === 1) ctx.scale(-1, 1);
+          ctx.translate(0, 11 - jumpY);
+          ctx.rotate(pitchAngle);
+
+          // Giant Slate-Grey Whale Body
+          ctx.fillStyle = bodyDark;
+          ctx.fillRect(-24, -7, 38, 12);
+          ctx.fillRect(-20, -10, 28, 3);
+          ctx.fillStyle = bodyMid;
+          ctx.fillRect(-18, -9, 24, 5);
+          ctx.fillStyle = bodyHighlight;
+          ctx.fillRect(-14, -9, 16, 2);
+
+          // Grooved light underbelly
+          ctx.fillStyle = bellyCol;
+          ctx.fillRect(-22, 1, 26, 4);
+          ctx.fillStyle = bodyMid;
+          ctx.fillRect(-18, 2, 18, 1);
+
+          // Eye & Pectoral Fin
+          ctx.fillStyle = "#09090b";
+          ctx.fillRect(-18, -2, 2, 2);
+          ctx.fillStyle = bodyDark;
+          ctx.fillRect(-6, 3, 6, 6);
+          ctx.fillRect(-4, 9, 4, 2);
+
+          // Tail peduncle & Giant Fluke
+          ctx.fillStyle = bodyDark;
+          ctx.fillRect(14, -4, 9, 7);
+          ctx.fillRect(23, -9, 4, 16);
+          ctx.fillRect(27, -11, 3, 6);
+          ctx.fillRect(27, 4, 3, 6);
+
+          ctx.restore();
+          ctx.restore();
+
+          // Entry & Exit Water Splash Plumes directly on waterline
+          ctx.fillStyle = sprayCol;
+          if (whale.progress < 0.34) {
+            const launchX = Math.round(whale.startX);
+            const pNorm = whale.progress / 0.34;
+            const spH = Math.round(Math.sin(pNorm * Math.PI) * 13);
+            const spread = Math.round(pNorm * 16);
+            ctx.fillRect(launchX - spread, waterY - 1, spread * 2, 2);
+            ctx.fillRect(launchX - 9, waterY - spH, 3, spH);
+            ctx.fillRect(launchX - 1, waterY - spH - 3, 3, spH + 3);
+            ctx.fillRect(launchX + 7, waterY - spH + 1, 3, Math.max(1, spH - 1));
+          }
+          if (whale.progress > 0.64) {
+            const landX = Math.round(whale.startX + travelSpan * whale.dir);
+            const pNorm = (whale.progress - 0.64) / 0.36;
+            const spH = Math.round(Math.sin(pNorm * Math.PI) * 15);
+            const spread = Math.round(pNorm * 20);
+            ctx.fillRect(landX - spread, waterY - 1, spread * 2, 2);
+            ctx.fillRect(landX - 11, waterY - spH + 1, 3, Math.max(1, spH - 1));
+            ctx.fillRect(landX - 2, waterY - spH - 4, 3, spH + 4);
+            ctx.fillRect(landX + 8, waterY - spH, 3, spH);
+          }
+        }
+      }
+
+      function drawPixelCloud(cx, cy, w, pal) {
+        const x = Math.floor(cx);
+        const y = Math.floor(cy);
+        ctx.fillStyle = pal.cloudShade;
+        ctx.fillRect(x + 2, y + 6, w - 4, 3);
+        ctx.fillRect(x, y + 4, w, 3);
+
+        ctx.fillStyle = pal.cloudMain;
+        ctx.fillRect(x + 1, y + 3, w - 2, 4);
+        ctx.fillRect(x + 5, y + 1, Math.floor(w * 0.55), 3);
+        ctx.fillRect(x + Math.floor(w * 0.35), y, Math.floor(w * 0.32), 2);
+      }
+
+      function drawDitheredSky(pal, horizonY) {
+        const bands = pal.sky.length;
+        const bandH = Math.ceil(horizonY / bands);
+        for (let i = 0; i < bands; i++) {
+          const y0 = i * bandH;
+          ctx.fillStyle = pal.sky[i];
+          ctx.fillRect(0, y0, PW, bandH);
+          if (i < bands - 1) {
+            ctx.fillStyle = pal.sky[i + 1];
+            const ditherY = y0 + bandH - 2;
+            for (let x = 0; x < PW; x += 2) {
+              ctx.fillRect(x, ditherY, 1, 1);
+              ctx.fillRect(x + 1, ditherY + 1, 1, 1);
+            }
+          }
+        }
+      }
+
+      function updateAndDrawTiger(grassStartY, pal) {
+        tiger.animPhase += 0.14;
+        if (tiger.state === "play") {
+          tiger.playTimer--;
+          if (tiger.playTimer <= 0) {
+            tiger.state = "idle";
+            tiger.timer = 110;
+          }
+        } else {
+          tiger.timer--;
+          if (tiger.timer <= 0) {
+            if (pal.mode === "night" && Math.random() < 0.65) {
+              tiger.state = "sleep";
+              tiger.timer = 260;
+            } else if (tiger.state === "run") {
+              tiger.state = "idle";
+              tiger.timer = 100 + Math.floor(Math.random() * 120);
+            } else {
+              tiger.state = "run";
+              tiger.dir = Math.random() < 0.5 ? 1 : -1;
+              tiger.timer = 120 + Math.floor(Math.random() * 140);
+            }
+          }
+        }
+
+        if (tiger.state === "run") {
+          tiger.x += tiger.dir * 0.36;
+          if (tiger.x > 118) { tiger.x = 118; tiger.dir = -1; }
+          if (tiger.x < 18) { tiger.x = 18; tiger.dir = 1; }
+        }
+
+        const tx = Math.round(tiger.x);
+        const contour = Math.floor(Math.sin(tx * 0.04) * 2 + Math.cos(tx * 0.11) * 1.5);
+        const ty = grassStartY + contour + tiger.yOffset;
+        const jumpY = tiger.state === "play" ? Math.abs(Math.round(Math.sin(tiger.animPhase * 2.2) * 6)) : 0;
+
+        ctx.save();
+        ctx.translate(tx, ty - jumpY);
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fillRect(-7, jumpY + 1, 14, 2);
+
+        if (tiger.dir === -1) ctx.scale(-1, 1);
+
+        const furOrange = pal.mode === "night" ? "#c2591b" : "#f97316";
+        const furBelly = pal.mode === "night" ? "#cbd5e1" : "#fff7ed";
+        const stripeCol = "#18181b";
+
+        if (tiger.state === "sleep") {
+          // Curled sleeping tiger
+          ctx.fillStyle = furOrange;
+          ctx.fillRect(-7, -5, 13, 6);
+          ctx.fillRect(3, -7, 5, 5);
+          ctx.fillStyle = furBelly;
+          ctx.fillRect(-5, -2, 8, 2);
+          ctx.fillStyle = stripeCol;
+          ctx.fillRect(-4, -5, 1, 3);
+          ctx.fillRect(-1, -5, 1, 3);
+          ctx.fillRect(2, -5, 1, 3);
+          ctx.fillRect(5, -5, 2, 1);
+
+          // Floating Zzz
+          const zStep = Math.floor(tick * 2) % 3;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(8, -10 - zStep * 2, 2, 1);
+          ctx.fillRect(9, -9 - zStep * 2, 1, 1);
+          ctx.fillRect(8, -8 - zStep * 2, 2, 1);
+        } else {
+          // Standing / Running / Playing Tiger
+          const runStep = tiger.state === "run" ? Math.round(Math.sin(tiger.animPhase * 2.5)) : 0;
+
+          // Tail
+          const tailWag = Math.round(Math.sin(tiger.animPhase * 1.6));
+          ctx.fillStyle = furOrange;
+          ctx.fillRect(-9, -6 + tailWag, 3, 2);
+          ctx.fillRect(-10, -8 + tailWag, 2, 2);
+
+          // Torso
+          ctx.fillStyle = furOrange;
+          ctx.fillRect(-6, -7, 11, 5);
+          ctx.fillStyle = furBelly;
+          ctx.fillRect(-4, -3, 8, 1);
+
+          // Stripes
+          ctx.fillStyle = stripeCol;
+          ctx.fillRect(-4, -7, 1, 3);
+          ctx.fillRect(-1, -7, 1, 3);
+          ctx.fillRect(2, -7, 1, 3);
+
+          // Legs
+          ctx.fillStyle = furOrange;
+          ctx.fillRect(-5 + runStep, -2, 2, 3);
+          ctx.fillRect(-2 - runStep, -2, 2, 3);
+          ctx.fillRect(2 - runStep, -2, 2, 3);
+          ctx.fillRect(4 + runStep, -2, 2, 3);
+
+          // Head & Ears
+          ctx.fillStyle = furOrange;
+          ctx.fillRect(4, -10, 6, 6);
+          ctx.fillRect(4, -11, 2, 1);
+          ctx.fillRect(8, -11, 2, 1);
+          ctx.fillStyle = furBelly;
+          ctx.fillRect(7, -6, 3, 2);
+          ctx.fillStyle = stripeCol;
+          ctx.fillRect(8, -8, 1, 1);
+          ctx.fillRect(9, -6, 1, 1);
+        }
+
+        ctx.restore();
+
+        // Floating pixel heart when playing
+        if (tiger.state === "play") {
+          const hy = ty - jumpY - 16 - (tiger.playTimer % 12) * 0.3;
+          ctx.fillStyle = "#fb7185";
+          ctx.fillRect(tx - 2, hy, 2, 2);
+          ctx.fillRect(tx + 1, hy, 2, 2);
+          ctx.fillRect(tx - 1, hy + 1, 3, 2);
+          ctx.fillRect(tx, hy + 3, 1, 1);
+        }
+      }
+
+      let tick = 0;
+      function drawFrame() {
+        tick += 0.035;
+        const now = new Date();
+        const hourFloat = now.getHours() + now.getMinutes() / 60;
+        const pal = getTimePalette(hourFloat);
+
+        const horizonY = 172;
+        const grassStartY = 256;
+
+        drawDitheredSky(pal, horizonY);
+
+        if (pal.starAlpha > 0.05) {
+          stars.forEach(s => {
+            const twinkle = 0.45 + 0.55 * Math.sin(tick * 1.9 + s.phase);
+            ctx.fillStyle = `rgba(255, 255, 255, ${(pal.starAlpha * twinkle).toFixed(2)})`;
+            ctx.fillRect(s.x, s.y, 1, 1);
+            if (s.big && twinkle > 0.78) {
+              ctx.fillRect(s.x - 1, s.y, 3, 1);
+              ctx.fillRect(s.x, s.y - 1, 1, 3);
+            }
+          });
+        }
+
+        const sunX = 162;
+        const sunY = Math.round(pal.sunY);
+        if (pal.mode === "night") {
+          ctx.fillStyle = pal.sunColor;
+          ctx.fillRect(sunX - 5, sunY - 6, 10, 12);
+          ctx.fillRect(sunX - 7, sunY - 4, 14, 8);
+          ctx.fillStyle = pal.sky[1];
+          ctx.fillRect(sunX - 2, sunY - 5, 8, 9);
+          ctx.fillRect(sunX, sunY - 3, 7, 5);
+        } else {
+          ctx.fillStyle = pal.sunRim;
+          ctx.fillRect(sunX - 9, sunY - 7, 18, 14);
+          ctx.fillRect(sunX - 7, sunY - 9, 14, 18);
+          ctx.fillStyle = pal.sunColor;
+          ctx.fillRect(sunX - 7, sunY - 6, 14, 12);
+          ctx.fillRect(sunX - 6, sunY - 7, 12, 14);
+        }
+
+        clouds.forEach(c => {
+          c.x += c.speed;
+          if (c.x > PW + 12) c.x = -c.w - 10;
+          drawPixelCloud(c.x, c.y, c.w, pal);
+        });
+
+        ctx.fillStyle = pal.farHill;
+        for (let x = 0; x < PW; x++) {
+          const ridge = Math.floor(Math.sin(x * 0.032 + 0.6) * 11 + Math.cos(x * 0.075) * 4);
+          const h = Math.max(0, 14 + ridge);
+          if (h > 0) ctx.fillRect(x, horizonY - h, 1, h);
+        }
+
+        ctx.fillStyle = pal.nearHill;
+        for (let x = 0; x < 74; x++) {
+          const taper = Math.floor((74 - x) * 0.24 + Math.sin(x * 0.12) * 2);
+          if (taper > 0) ctx.fillRect(x, horizonY - taper, 1, taper);
+        }
+
+        const lhX = 24;
+        const lhBaseY = horizonY - 12;
+        ctx.fillStyle = pal.lighthouseBody;
+        ctx.fillRect(lhX, lhBaseY - 12, 4, 12);
+        ctx.fillStyle = pal.lighthouseStripe;
+        ctx.fillRect(lhX, lhBaseY - 9, 4, 3);
+        ctx.fillRect(lhX, lhBaseY - 3, 4, 3);
+        ctx.fillRect(lhX - 1, lhBaseY - 15, 6, 2);
+        ctx.fillStyle = pal.beaconOn ? "#fff3b0" : "#475569";
+        ctx.fillRect(lhX + 1, lhBaseY - 13, 2, 2);
+
+        if (pal.beaconOn) {
+          const beamReach = Math.floor(24 + Math.sin(tick * 1.6) * 16);
+          if (beamReach > 6) {
+            ctx.fillStyle = "rgba(255, 243, 176, 0.22)";
+            for (let bx = 0; bx < beamReach; bx++) {
+              const spread = Math.floor(bx / 7);
+              ctx.fillRect(lhX + 4 + bx, lhBaseY - 13 - spread, 1, 2 + spread * 2);
+            }
+          }
+        }
+
+        if (pal.mode !== "night") {
+          ctx.fillStyle = pal.mode === "day" ? "#f8fafc" : "#ffd6a5";
+          birds.forEach(b => {
+            b.x += b.speed;
+            if (b.x > PW + 10) b.x = -10;
+            const bx = Math.floor(b.x);
+            const by = Math.floor(b.y + Math.sin(tick * 2 + b.phase) * 2);
+            const flap = Math.sin(tick * 5 + b.phase) > 0;
+            ctx.fillRect(bx, by, 1, 1);
+            ctx.fillRect(bx - 1, flap ? by - 1 : by, 1, 1);
+            ctx.fillRect(bx + 1, flap ? by - 1 : by, 1, 1);
+          });
+        }
+
+        const seaH = grassStartY - horizonY;
+        const deepH = Math.floor(seaH * 0.45);
+        const midH = Math.floor(seaH * 0.35);
+        ctx.fillStyle = pal.seaDeep;
+        ctx.fillRect(0, horizonY, PW, deepH + 1);
+        ctx.fillStyle = pal.seaMid;
+        ctx.fillRect(0, horizonY + deepH, PW, midH + 2);
+        ctx.fillStyle = pal.seaShore;
+        ctx.fillRect(0, horizonY + deepH + midH, PW, seaH - deepH - midH + 4);
+
+        const boatX = 112;
+        const boatY = horizonY + 14 + Math.round(Math.sin(tick * 1.8));
+        ctx.fillStyle = pal.mode === "night" ? "#334155" : "#78350f";
+        ctx.fillRect(boatX - 4, boatY, 9, 2);
+        ctx.fillRect(boatX - 3, boatY + 2, 7, 1);
+        ctx.fillStyle = pal.mode === "night" ? "#94a3b8" : "#fffbeb";
+        ctx.fillRect(boatX, boatY - 6, 1, 6);
+        ctx.fillRect(boatX + 1, boatY - 5, 2, 4);
+        ctx.fillRect(boatX + 3, boatY - 3, 1, 2);
+
+        for (let row = 0; row < 12; row++) {
+          const wy = horizonY + 3 + row * 6;
+          const waveShift = Math.sin(tick * 1.4 + row * 0.8) * 6;
+          ctx.fillStyle = pal.sparkle;
+          const shimmerW = Math.max(4, 22 - row);
+          ctx.fillRect(Math.floor(sunX - shimmerW / 2 + waveShift), wy, shimmerW, 1);
+
+          ctx.fillStyle = pal.foam;
+          for (let wx = (row * 29) % 44; wx < PW; wx += 48) {
+            const rx = Math.floor((wx + tick * (3 + (row % 3))) % PW);
+            ctx.fillRect(rx, wy + 2, 7, 1);
+          }
+        }
+
+        // Draw Giant Whale ABOVE sea wave highlights so it never gets buried under waves
+        updateAndDrawWhale(horizonY, grassStartY, pal);
+
+        ctx.fillStyle = pal.grassBase;
+        ctx.fillRect(0, grassStartY, PW, PH - grassStartY);
+
+        ctx.fillStyle = pal.grassMid;
+        for (let x = 0; x < PW; x++) {
+          const contour = Math.floor(Math.sin(x * 0.04) * 2 + Math.cos(x * 0.11) * 1.5);
+          ctx.fillRect(x, grassStartY + contour, 1, 18);
+        }
+
+        for (let tx = 4; tx < PW - 6; tx += 9) {
+          const contour = Math.floor(Math.sin(tx * 0.04) * 2 + Math.cos(tx * 0.11) * 1.5);
+          const baseY = grassStartY + contour;
+          const variant = (tx * 7) % 3;
+          const sway = Math.round(Math.sin(tick * 2.1 + tx * 0.14));
+
+          ctx.fillStyle = pal.grassLight;
+          ctx.fillRect(tx - 1, baseY - 1, 4, 1);
+
+          ctx.fillStyle = pal.grassTip;
+          if (variant === 0) {
+            ctx.fillRect(tx - 2 + sway, baseY - 2, 1, 2);
+            ctx.fillRect(tx + sway, baseY - 3, 1, 3);
+            ctx.fillRect(tx + 2 + sway, baseY - 2, 1, 2);
+          } else if (variant === 1) {
+            ctx.fillRect(tx - 1 + sway, baseY - 2, 1, 2);
+            ctx.fillRect(tx + 1 + sway, baseY - 3, 1, 3);
+          } else {
+            ctx.fillRect(tx - 2, baseY - 1, 1, 1);
+            ctx.fillRect(tx + sway, baseY - 2, 2, 2);
+            ctx.fillRect(tx + 3, baseY - 1, 1, 1);
+          }
+        }
+
+        flowers.forEach(fl => {
+          const contour = Math.floor(Math.sin(fl.x * 0.04) * 2 + Math.cos(fl.x * 0.11) * 1.5);
+          const fy = grassStartY + contour + fl.yOffset;
+          const fSway = Math.round(Math.sin(tick * 1.9 + fl.x * 0.18));
+          ctx.fillStyle = pal.grassTip;
+          ctx.fillRect(fl.x, fy, 1, 3);
+          ctx.fillRect(fl.x + 1, fy + 1, 1, 1);
+          ctx.fillStyle = pal.flowerColors[fl.colIdx];
+          ctx.fillRect(fl.x - 1 + fSway, fy - 1, 3, 1);
+          ctx.fillRect(fl.x + fSway, fy - 2, 1, 3);
+        });
+
+        updateAndDrawTiger(grassStartY, pal);
+        drawTrainerDemo(grassStartY, pal);
+
+        requestAnimationFrame(drawFrame);
+      }
+
+      function drawTrainerDemo(grassStartY, pal) {
+        if (!activeDemo) return;
+        const t = tick * 2.2;
+        const isNight = pal.mode === "night";
+        const skin = isNight ? "#d6a374" : "#f5cba7";
+        const shirt = "#8b5cf6";
+        const shorts = "#1e293b";
+
+        // 1. Close-Up 3x Box for micro head/eye exercises
+        if (activeDemo.type === "neck" || activeDemo.type === "eyes") {
+          const bx = 122;
+          const by = 232;
+          const bw = 90;
+          const bh = 58;
+
+          ctx.fillStyle = "rgba(9, 9, 11, 0.88)";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = "#8b5cf6";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+          // Close button X
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(bx + bw - 9, by + 2, 7, 7);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(bx + bw - 7, by + 4, 3, 1);
+
+          if (activeDemo.type === "neck") {
+            const tuck = Math.round((Math.sin(t * 1.4) + 1) * 3); // 0..6px chin retract
+            const hx = bx + 28 + tuck;
+            const hy = by + 16;
+
+            // Shoulders & Neck
+            ctx.fillStyle = shirt;
+            ctx.fillRect(bx + 24, by + 42, 28, 12);
+            ctx.fillStyle = skin;
+            ctx.fillRect(bx + 32, by + 32, 12, 12);
+
+            // Head profile facing left
+            ctx.fillStyle = skin;
+            ctx.fillRect(hx, hy, 18, 18);
+            // Hair
+            ctx.fillStyle = "#18181b";
+            ctx.fillRect(hx + 2, hy - 2, 17, 6);
+            ctx.fillRect(hx + 14, hy + 2, 5, 10);
+            // Eye & Nose
+            ctx.fillStyle = "#09090b";
+            ctx.fillRect(hx + 3, hy + 7, 2, 2);
+            ctx.fillStyle = skin;
+            ctx.fillRect(hx - 2, hy + 9, 2, 3);
+
+            // Direction arrow showing chin tuck backward
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(bx + 12 + tuck, hy + 13, 8, 2);
+            ctx.fillRect(bx + 18 + tuck, hy + 11, 2, 6);
+          } else {
+            // Pencil Push-Ups (eyes converging on moving pencil)
+            const depth = (Math.sin(t * 1.2) + 1) * 0.5; // 0 (far) .. 1 (near nose)
+            const eyeShift = Math.round(depth * 2);
+
+            // Face front-view
+            ctx.fillStyle = skin;
+            ctx.fillRect(bx + 18, by + 14, 24, 26);
+            ctx.fillStyle = "#18181b";
+            ctx.fillRect(bx + 17, by + 11, 26, 6);
+
+            // Eye whites
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(bx + 21, by + 22, 6, 4);
+            ctx.fillRect(bx + 33, by + 22, 6, 4);
+
+            // Pupils converging inward as pencil approaches
+            ctx.fillStyle = "#09090b";
+            ctx.fillRect(bx + 22 + eyeShift, by + 23, 2, 2);
+            ctx.fillRect(bx + 36 - eyeShift, by + 23, 2, 2);
+
+            // Moving Pencil on right
+            const px = bx + 76 - Math.round(depth * 24);
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(px, by + 22, 4, 22);
+            ctx.fillStyle = "#f472b6";
+            ctx.fillRect(px, by + 44, 4, 3);
+            ctx.fillStyle = "#18181b";
+            ctx.fillRect(px + 1, by + 19, 2, 3);
+          }
+          return;
+        }
+
+        // 2. Full-Body Pixel Trainer on the grass (right side)
+        const tx = 156;
+        const contour = Math.floor(Math.sin(tx * 0.04) * 2 + Math.cos(tx * 0.11) * 1.5);
+        const ty = grassStartY + contour + 18;
+
+        ctx.save();
+        ctx.translate(tx, ty);
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fillRect(-10, 0, 20, 2);
+
+        const phase = Math.sin(t * 1.5);
+
+        if (activeDemo.type === "pushup" || activeDemo.type === "pike" || activeDemo.type === "plank") {
+          const dip = activeDemo.type === "plank" ? 0 : Math.round((phase + 1) * 2);
+          const hipLift = activeDemo.type === "pike" ? -5 : 0;
+          // Hands & Feet
+          ctx.fillStyle = skin;
+          ctx.fillRect(-10, -4, 3, 4);
+          ctx.fillStyle = shorts;
+          ctx.fillRect(8, -4, 4, 4);
+          // Torso & Hips
+          ctx.fillStyle = shirt;
+          ctx.fillRect(-9, -8 + dip + hipLift, 10, 4);
+          ctx.fillStyle = shorts;
+          ctx.fillRect(1, -7 + Math.floor(dip * 0.5) + hipLift, 8, 3);
+          // Head
+          ctx.fillStyle = skin;
+          ctx.fillRect(-13, -10 + dip, 4, 4);
+        } else if (activeDemo.type === "situp" || activeDemo.type === "hollow" || activeDemo.type === "legraise") {
+          const crunch = Math.round((phase + 1) * 3);
+          // Back/Torso
+          ctx.fillStyle = shirt;
+          ctx.fillRect(-6, -4 - crunch, 8, 4);
+          // Head
+          ctx.fillStyle = skin;
+          ctx.fillRect(-9, -7 - crunch, 4, 4);
+          // Legs
+          ctx.fillStyle = shorts;
+          const legLift = activeDemo.type === "legraise" ? crunch : 2;
+          ctx.fillRect(2, -4 - legLift, 9, 3);
+        } else if (activeDemo.type === "pullup") {
+          // Pull-up bar frame
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(-9, -24, 1, 24);
+          ctx.fillRect(8, -24, 1, 24);
+          ctx.fillRect(-9, -24, 18, 2);
+          const pullY = Math.round((phase + 1) * 3);
+          // Arms
+          ctx.fillStyle = skin;
+          ctx.fillRect(-5, -22, 2, 6 + pullY);
+          ctx.fillRect(3, -22, 2, 6 + pullY);
+          // Head & Body
+          ctx.fillRect(-2, -19 + pullY, 4, 4);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(-4, -15 + pullY, 8, 6);
+          ctx.fillStyle = shorts;
+          ctx.fillRect(-3, -9 + pullY, 6, 5);
+        } else {
+          // Standing / Squat Jump / Shuttle Run
+          const jump = activeDemo.type === "squat" ? Math.max(0, Math.round(phase * 6)) : Math.abs(Math.round(Math.sin(t * 2.5) * 2));
+          const stride = activeDemo.type === "shuttle" ? Math.round(phase * 6) : 0;
+          ctx.translate(stride, -jump);
+          // Head
+          ctx.fillStyle = skin;
+          ctx.fillRect(-2, -18, 5, 5);
+          // Torso
+          ctx.fillStyle = shirt;
+          ctx.fillRect(-3, -13, 7, 6);
+          // Arms
+          ctx.fillStyle = skin;
+          ctx.fillRect(-5, -12, 2, 5);
+          ctx.fillRect(4, -12, 2, 5);
+          // Legs
+          ctx.fillStyle = shorts;
+          const legStep = Math.sin(t * 3) > 0 ? 1 : -1;
+          ctx.fillRect(-3, -7, 2, 7 + (stride !== 0 ? legStep : 0));
+          ctx.fillRect(2, -7, 2, 7 - (stride !== 0 ? legStep : 0));
+        }
+
+        ctx.restore();
+      }
+
+      requestAnimationFrame(drawFrame);
+    })();
+
+    // Boot Application
+    loadState();
+    renderAll(false);
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
